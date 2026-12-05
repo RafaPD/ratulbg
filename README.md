@@ -1,0 +1,56 @@
+# Rulebook Shelf
+
+A small personal wiki for the board games in my collection: one-page **player guides**, **full rules**, **FAQ & edge cases**, **expansions**, and links to the **official sources** — with full-text search across every game.
+
+No build step, no dependencies, works offline.
+
+## Opening it
+
+- **On this PC:** run `node serve.js` in this folder, then open <http://localhost:8765>.
+- **On your phone (same Wi-Fi):** run `node serve.js`, find your PC's IP (`ipconfig` → IPv4), then open `http://<that-ip>:8765` on the phone. Add it to your home screen for one-tap access.
+- Opening `index.html` directly by double-click won't work in most browsers (they block loading the game files from disk) — use the server.
+
+## Using it
+
+- Home page: filter by **Co-op / Competitive / Party / Family / 31 Minutos**.
+- Each game has tabs: **Player guide** (printable one-pager — use the *Print one-pager* button), **Full rules**, **FAQ & edge cases**, **Expansions** (when you own any), **Sources**.
+- Press **/** anywhere to search all rules; results jump straight to the matching section.
+- ◐ toggles light/dark.
+
+## Adding a game
+
+1. Copy `games/_template.js` to `games/<game-id>.js`.
+2. Fill in the fields and the Markdown sections (`guide`, `rules`, `faq`, optional `expansions`) and the `sources` list.
+3. Add the filename to `games/manifest.js`.
+4. (Optional) create `games/content/<id>.js` with `BGWiki.registerContent({ id, en: { guide }, es: { subtitle, blurb, guide, rules, faq, expansions } })` for an expanded English one-pager and the Spanish (Mexican) text, and list it in the manifest. Anything missing in Spanish can still be translated on demand by Claude on the published page.
+5. (Optional) images: put freely licensed images in `assets/img/` and list them, with credit and licence, in `assets/img/credits.js`. Current images all come from Wikimedia Commons (CC or public domain); "photo" ones show the actual game (or the classic it adapts), "art" ones are public-domain artwork that sets the mood.
+5. Reload the page.
+
+## Language, chat and design
+
+- **EN / ES** toggle in the header (remembered per browser). UI text lives in `assets/i18n.js`.
+- **Ask the shelf** (home page): on the published claude.ai page it sends your question plus the best-matching rules sections to Claude and answers only from them, with links to the sections it used. Locally (no Claude) it shows the best-matching sections instead.
+- Page URLs look like `#arcs`, `#arcs--rules`, `#arcs--faq--some-heading`.
+- `index.html` is written as a page fragment (claude.ai adds the document wrapper); `serve.js` adds the same wrapper locally.
+
+Markdown supported: `#`/`##`/`###` headings, lists, **bold**, *italic*, tables, links, and callouts (`> [!TIP]`, `> [!WARN]`, `> [!NOTE]`). Don't use backtick characters inside the text.
+
+## Where the content came from
+
+Every page lists its sources. In short:
+
+| Source | Games |
+|---|---|
+| Official rulebook PDFs read in full | Fórmula 31, Ranking Top, ¡No Puedo Parar!, Arte Moderno, Salsacia vs Conservia (Fractal Juegos) |
+| Esoteric Order of Gamers rules summary | LOTR: Fate of the Fellowship |
+| RulesPal rulebook transcriptions | Old King's Crown, Eternal Decks, Party Panda Pirates, Dodos Riding Dinos, Hell of a Deal, Bookshelf, Ra & Traders, Leviathan Wilds & Deepvale, Deep Rock Galactic & Space Rig & Biome, Bomb Busters, Magical Athlete, Flamecraft, Dinosaur Island, Slay the Spire, Zombicide: Green Horde, Death May Die (S1), Arcs & Blighted Reach & Leaders and Lore, Elder Scrolls: Betrayal of the Second Era & Chef |
+| General knowledge + RulesPal links | Codenames, Pandemic, Exploding Kittens |
+
+### Known gaps (worth checking against the box)
+
+- **La Feria de las Pulgas de Titirilquén** — rulebook not found online; page uses standard *Pit* rules.
+- **Nippon: Zaibatsu** — the Kickstarter rulebook was too large to read; page is built on the original *Nippon* rules with known Zaibatsu changes flagged.
+- **Death May Die Seasons 2 & 3** — no online rulebook; the Expansions tab only covers what's known.
+- **Chef class (Elder Scrolls)** — part of the Master-side text was illegible in the online source.
+
+These are summaries for my own table. The official rulebook always wins.
