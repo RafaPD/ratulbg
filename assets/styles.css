@@ -433,7 +433,7 @@ main { padding-block: 0 56px; outline: none; }
 .t-slide { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 30px 22px; box-shadow: var(--shadow); min-height: 360px; overflow: hidden; animation: t-in .25s ease-out; }
 .t-slide.has-img { padding-top: 0; }
 .t-img { display: block; max-width: none; width: calc(100% + 60px); margin: 0 -30px 20px; height: 260px; object-fit: cover; }
-@keyframes t-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes t-in { from { transform: translateY(8px); } }
 .t-kicker { margin: 0; font-size: 14px; font-weight: 700; color: color-mix(in srgb, var(--c, var(--felt)) 80%, var(--ink)); }
 .t-title { margin: 4px 0 14px; font-size: clamp(30px, 5vw, 48px); font-weight: 900; }
 .t-body { font-size: 18px; }
@@ -531,7 +531,7 @@ main { padding-block: 0 56px; outline: none; }
 
 /* ---------- Modal (QR) + ask sheet ---------- */
 .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(5, 15, 11, .55); backdrop-filter: blur(4px); padding: 16px; animation: fade .15s ease-out; }
-@keyframes fade { from { opacity: 0; } }
+@keyframes fade { from { background: rgba(5, 15, 11, 0); } }
 .modal-card { background: var(--surface); color: var(--ink); border-radius: 20px; padding: 22px; width: min(400px, 100%); text-align: center; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); position: relative; }
 .modal-card h2 { margin: 0 0 4px; font-size: 24px; }
 .modal-card p { margin: 0 0 14px; color: var(--ink-soft); font-size: 15px; }
@@ -650,4 +650,21 @@ main { padding-block: 0 56px; outline: none; }
   .guide.prose { box-shadow: none; border: 0; padding: 0; }
   .intro { break-inside: avoid; }
   .gl { border: 0; }
+}
+
+/* Phone home: title, then the shelf (the picture) inside the first screen, then helpers and chat */
+@media (max-width: 640px) {
+  .home-top { display: flex; flex-direction: column; padding-top: 22px; }
+  .home-grid, .home-intro { display: contents; }
+  .home-intro h1 { order: 1; }
+  .home-intro .lede { order: 2; }
+  .shelf-wrap { order: 3; }
+  .shelf-hint { order: 4; background: none; margin: 0; padding: 8px 0 0; font-size: 13px; }
+  .quick { order: 5; margin-top: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-card { grid-template-columns: 1fr; gap: 6px; padding: 12px; align-content: start; }
+  .quick-card .qi { grid-row: auto; width: 34px; height: 34px; }
+  .quick-card small { display: none; }
+  .quick-card b { font-size: 15px; }
+  .home-top > .chat, .home-grid > .chat { order: 6; margin: 18px 0 26px; }
+  .shelf { margin-top: 6px; padding-top: 14px; }
 }

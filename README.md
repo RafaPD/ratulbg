@@ -22,10 +22,16 @@ No build step, no dependencies, works offline.
 - Home page: **What should we play?** finder — filter by how many are playing, time available, complexity and style (Co-op / Competitive / Party / Family / 31 Minutos), or hit **Surprise me**. Recently opened games show up as shortcuts.
 - Each game has tabs: **Player guide** (printable one-pager), **Full rules**, **FAQ & edge cases**, **Expansions** (when you own any), **Table tools**, **Sources**. The header shows a **complexity** rating (from the game's weight) and an estimated **time to teach**.
 - **Learn step by step** (`#<game>--learn--0`): a slide-by-slide teach for newcomers — what the game is, how a game goes, then one slide per section of the Player guide, ending with tips. Arrow keys or swipe to move.
-- **Table tools** (`#tools`, and a tab on every game): player list, first-player picker / random turn order, dice (d4–d20) and coin, countdown timer with a beep, and a score pad saved per game on the device.
+- **Table tools** (`#tools`, and a tab on every game): a "whose turn is it?" tracker (round and turn count, undo), player list, first-player picker and random seating, dice (d4–d20) and coin, countdown timer with a beep, and a score pad saved per game on the device. *Keep screen on* stops the phone from sleeping mid-game (where the browser supports it).
+- **Play log** (`#plays`): log a game by hand, or press *Game over: save to play log* on a game's score pad. Shows games played, this month, what's never been played, most-played games and wins by player. Each game's header shows how often and when it was last played. Saved on the device.
+- **Ask about this game**: the round button on every game page opens a chat that only looks at that game's rules.
+- **Share at the table**: shows a QR code for the game's page (always the live GitHub Pages address) so others can open it on their phones. The encoder is `assets/qr.js` (no external library).
+- **If you like this, try**: the bottom of each Player guide suggests four similar games from the shelf.
+- **Install / offline**: the site is an installable app (`manifest.webmanifest`, icons in `assets/app-icons/`). `sw.js` caches every game file and photo after the first visit, so it works with no signal at the table; pages and scripts are fetched fresh whenever there's a connection. If you add a new core script, list it in `CORE` in `sw.js`.
 - **Glossary** (`#glossary`, terms in `assets/glossary.js`): board-game jargon in plain words. The first time a term appears in an intro, guide or teach slide it gets a dotted underline you can tap for the explanation.
 - **Setup lists** in the Player guide and Full rules can be ticked off as you set up (saved on the device; *Reset* clears them).
-- Each game also links to a YouTube how-to-play search and has a **Share** button (phone share sheet or copy link).
+- Each game also links to a YouTube how-to-play search.
+- **Design**: the home page is a felt game table with every box photo standing on a wooden shelf; each game page opens like its box, with the lid photo full width and a printed "box side" strip (players, time, age, complexity, time to teach, type) in the game's colour. Headings use Archivo, body text Atkinson Hyperlegible; interface icons are line drawings in `assets/icons.js`. All colours are tokens at the top of `assets/styles.css`.
 - Press **/** anywhere to search all rules; results jump straight to the matching section.
 - ◐ toggles light/dark.
 
