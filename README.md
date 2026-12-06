@@ -21,9 +21,9 @@ No build step, no dependencies, works offline.
 
 - Home page: **What should we play?** finder — filter by how many are playing, time available, complexity and style (Co-op / Competitive / Party / Family / 31 Minutos), or hit **Surprise me**. Recently opened games show up as shortcuts.
 - Each game has tabs: **Player guide** (printable one-pager), **Full rules**, **FAQ & edge cases**, **Expansions** (when you own any), **Table tools**, **Sources**. The header shows a **complexity** rating (from the game's weight) and an estimated **time to teach**.
-- **Learn step by step** (): a slide-by-slide teach for newcomers — what the game is, how a game goes, then one slide per section of the Player guide, ending with tips. Arrow keys or swipe to move.
-- **Table tools** (, and per game): player list, first-player picker / random turn order, dice (d4–d20) and coin, countdown timer with a beep, and a score pad saved per game on the device.
-- **Glossary** (, terms in ): board-game jargon in plain words. The first time a term appears in an intro, guide or teach slide it gets a dotted underline you can tap for the explanation.
+- **Learn step by step** (`#<game>--learn--0`): a slide-by-slide teach for newcomers — what the game is, how a game goes, then one slide per section of the Player guide, ending with tips. Arrow keys or swipe to move.
+- **Table tools** (`#tools`, and a tab on every game): player list, first-player picker / random turn order, dice (d4–d20) and coin, countdown timer with a beep, and a score pad saved per game on the device.
+- **Glossary** (`#glossary`, terms in `assets/glossary.js`): board-game jargon in plain words. The first time a term appears in an intro, guide or teach slide it gets a dotted underline you can tap for the explanation.
 - **Setup lists** in the Player guide and Full rules can be ticked off as you set up (saved on the device; *Reset* clears them).
 - Each game also links to a YouTube how-to-play search and has a **Share** button (phone share sheet or copy link).
 - Press **/** anywhere to search all rules; results jump straight to the matching section.
