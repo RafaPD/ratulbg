@@ -211,7 +211,7 @@
       const l = L(g);
       const img = imgsOf(g)[0];
       return `<a class="card" href="${link(g.id)}" style="--c:${esc(g.color || "")}">
-        <div class="cover">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy">${img.kind === "photo" ? `<span class="kind">${esc(lang === "es" ? "Foto" : "Photo")}</span>` : ""}` : ""}</div>
+        <div class="cover">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy"${posStyle(img)}>${img.kind === "photo" ? `<span class="kind">${esc(lang === "es" ? "Foto" : "Photo")}</span>` : ""}` : ""}</div>
         <div class="body">
           <span class="token" aria-hidden="true">${esc(initials(l.name))}</span>
           <h3>${esc(l.name)}</h3>
@@ -246,7 +246,9 @@
       body = `<div class="prose sources"><h2 id="sources">${esc(t.sourcesTitle)}</h2><ul>${
         g.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>${s.note ? ` — <span class="sub">${esc(s.note)}</span>` : ""}</li>`).join("")
       }</ul><p class="empty">${esc(t.sourcesNote)}</p>${imgs.length ? `<h2 id="image-credits">${esc(lang === "es" ? "Créditos de imágenes" : "Image credits")}</h2><ul class="credits">${
-        imgs.map(i => `<li><a href="${esc(i.page)}" target="_blank" rel="noopener">${esc(i.title)}</a> — ${esc(i.artist || "?")} · ${esc(i.license)} (Wikimedia Commons)</li>`).join("")
+        imgs.map(i => i.kind === "own"
+          ? `<li><a href="${esc(i.file)}" target="_blank" rel="noopener">${esc(lang === "es" ? "Foto principal del juego" : "Main photo of the game")}</a> — ${esc(lang === "es" ? "agregada por el dueño de la colección" : "added by the collection's owner")}</li>`
+          : `<li><a href="${esc(i.page)}" target="_blank" rel="noopener">${esc(i.title)}</a> — ${esc(i.artist || "?")} · ${esc(i.license)} (Wikimedia Commons)</li>`).join("")
       }</ul>` : ""}</div>`;
     } else {
       const sm = sectionMd(g, tab);
@@ -254,7 +256,7 @@
       const cls = tab === "guide" ? "prose guide" : tab === "faq" ? "prose qa" : "prose";
       let banner = "";
       if (lang === "es" && sm.state !== "en" && sm.state !== "es") banner = trBanner(sm.state);
-      body = `<div>${banner}${tab === "guide" ? visualBlock(g) : ""}<article class="${cls}" id="prose">${decorateBullets(decorateHeadings(r.html, tab), tab)}</article></div>`;
+      body = `<div>${banner}${tab === "guide" ? introBlock(g) + visualBlock(g) : ""}<article class="${cls}" id="prose">${decorateBullets(decorateHeadings(r.html, tab), tab)}</article></div>`;
       const hs = r.headings.filter(h => h.lvl <= 3);
       if (hs.length > 2 && tab !== "guide") {
         toc = `<nav class="toc" aria-label="${esc(t.onThisPage)}"><h4>${esc(t.onThisPage)}</h4>${
@@ -268,8 +270,10 @@
     app().innerHTML = `
       <div class="crumbs"><a href="#">← ${esc(t.allGames)}</a></div>
       <header class="game-hero" style="--c:${esc(g.color || "")}">
-        ${heroImg ? `<img src="${esc(heroImg.file)}" alt="">
-        <a class="credit" href="${esc(heroImg.page)}" target="_blank" rel="noopener">${esc(heroImg.artist || "Wikimedia Commons")} · ${esc(heroImg.license)}</a>` : ""}
+        ${heroImg ? `<img src="${esc(heroImg.file)}" alt="${esc(l.name)}"${posStyle(heroImg)}>
+        ${heroImg.kind === "own"
+          ? `<a class="credit" href="${esc(heroImg.file)}" target="_blank" rel="noopener">🔍 ${esc(lang === "es" ? "Ver foto completa" : "View full photo")}</a>`
+          : `<a class="credit" href="${esc(heroImg.page)}" target="_blank" rel="noopener">${esc(heroImg.artist || "Wikimedia Commons")} · ${esc(heroImg.license)}</a>`}` : ""}
         <div class="inner">
           <span class="token" aria-hidden="true">${esc(initials(l.name))}</span>
           <h1>${esc(l.name)}</h1>
@@ -408,6 +412,28 @@
     return html;
   }
 
+  function posStyle(i) { return i && i.pos ? ` style="object-position:${esc(i.pos)}"` : ""; }
+
+  /* "What is this game?" card at the top of the Player guide (games/intros.js). */
+  function introOf(g) { const x = window.INTROS && window.INTROS[g.id]; return x ? (lang === "es" ? x.es || x.en : x.en) : null; }
+  function introBlock(g) {
+    const x = introOf(g);
+    if (!x) return "";
+    const es = lang === "es";
+    const rows = [
+      ["🎲", es ? "¿Qué tipo de juego es?" : "What kind of game is it?", x.kind],
+      ["📖", es ? "¿De qué se trata?" : "What's it about?", x.about],
+      ["🔁", es ? "¿Cómo se juega?" : "How does it play?", x.play],
+      ["🙌", es ? "¿Qué vas a estar haciendo?" : "What will you be doing?", x.you],
+      ["💡", es ? "Se parece a…" : "If you've played…", x.like],
+    ].filter(r => r[2]);
+    return `<section class="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="intro-title">${esc(es ? "¿Qué es este juego?" : "What is this game?")}</h2>
+      <dl>${rows.map(([e, q, a]) => `<div class="row"><dt><span class="ie" aria-hidden="true">${e}</span>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("")}</dl>
+      <p class="intro-next">${esc(es ? "👇 Abajo: la guía de una página para jugar." : "👇 Below: the one-page guide to actually play it.")}</p>
+    </section>`;
+  }
+
   function imgsOf(g) { return (window.IMAGES && window.IMAGES[g.id]) || []; }
   function galleryBlock(g) {
     const imgs = imgsOf(g);
@@ -501,6 +527,8 @@
         const [gid, tab] = k.split("--");
         if (gid === g.id && !(es && es[tab])) searchIndex.push(...chunksOf(g, tab, trCache[k].md, "es"));
       });
+      const ix = window.INTROS && window.INTROS[g.id];
+      if (ix) [["en", ix.en], ["es", ix.es]].forEach(([lg, v]) => v && searchIndex.push({ g, tab: "guide", anchor: "intro-title", title: lg === "es" ? "¿Qué es este juego?" : "What is this game?", text: [v.kind, v.about, v.play, v.you, v.like].filter(Boolean).join("\n\n"), lang: lg }));
       searchIndex.push({ g, tab: "guide", anchor: "", title: g.name, text: [g.name, g.subtitle, g.blurb, (g.aka || []).join(" "), es && es.blurb].join(" "), lang: "any" });
     });
     searchIndex.forEach(c => { c.hay = fold(c.g.name + " " + c.title + " " + c.text); c.ftitle = fold(c.title); });

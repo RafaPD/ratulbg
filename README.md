@@ -30,8 +30,10 @@ No build step, no dependencies, works offline.
 2. Fill in the fields and the Markdown sections (`guide`, `rules`, `faq`, optional `expansions`) and the `sources` list.
 3. Add the filename to `games/manifest.js`.
 4. (Optional) create `games/content/<id>.js` with `BGWiki.registerContent({ id, en: { guide }, es: { subtitle, blurb, guide, rules, faq, expansions } })` for an expanded English one-pager and the Spanish (Mexican) text, and list it in the manifest. Anything missing in Spanish can still be translated on demand by Claude on the published page.
-5. (Optional) images: put freely licensed images in `assets/img/` and list them, with credit and licence, in `assets/img/credits.js`. Current images all come from Wikimedia Commons (CC or public domain); "photo" ones show the actual game (or the classic it adapts), "art" ones are public-domain artwork that sets the mood.
-5. Reload the page.
+5. (Optional) intro: add a "What is this game?" entry for the id in `games/intros.js` (kind, about, play, you, like — EN and ES). It shows at the top of the Player guide.
+6. (Optional) photo: save it as `assets/img/photos/<id>.webp` (about 1600 px wide) and add the id, with a focal point, to `assets/img/photos.js`. It becomes the card and banner image.
+7. (Optional) extra images: put freely licensed images in `assets/img/` and list them, with credit and licence, in `assets/img/credits.js`. Current images all come from Wikimedia Commons (CC or public domain); "photo" ones show the actual game (or the classic it adapts), "art" ones are public-domain artwork that sets the mood.
+8. Reload the page.
 
 ## Language, chat and design
 

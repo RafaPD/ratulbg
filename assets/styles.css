@@ -416,3 +416,22 @@ body { background-color: var(--bg); background-image: radial-gradient(var(--dots
 @media (max-width: 640px) { #ask { line-height: 1.45; padding-block: 11px; } }
 .cites a { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .cites { gap: 4px; } .cites a { font-size: 12px; } }
+
+/* ===== "What is this game?" intro card (top of the Player guide) ===== */
+.intro { position: relative; background: var(--surface); border: 1.5px solid var(--line); border-left: 6px solid var(--c, var(--accent)); border-radius: 22px; padding: 18px 20px 14px; margin: 0 0 22px; box-shadow: var(--tile); }
+.intro .intro-title { font-family: var(--display); font-size: 22px; margin: 0 0 10px; color: var(--ink); }
+.intro dl { margin: 0; display: grid; gap: 12px; }
+.intro .row { display: grid; grid-template-columns: 210px 1fr; gap: 4px 16px; align-items: start; }
+.intro dt { font-weight: 700; color: var(--ink); display: flex; gap: 8px; align-items: baseline; line-height: 1.35; }
+.intro .ie { font-size: 18px; line-height: 1; }
+.intro dd { margin: 0; color: var(--ink); line-height: 1.55; }
+.intro .intro-next { margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: 14px; }
+@media (max-width: 760px) { .intro .row { grid-template-columns: 1fr; } .intro dd { padding-left: 26px; } }
+@media (max-width: 640px) { .intro { padding: 14px 14px 10px; border-radius: 18px; } .intro .intro-title { font-size: 19px; } .intro dd { padding-left: 0; font-size: 15.5px; } }
+@media print { .intro { box-shadow: none; break-inside: avoid; } }
+
+/* Owner photos: taller banners so the real game shows */
+.game-hero { min-height: 300px; }
+@media (max-width: 640px) { .game-hero { min-height: 210px; } }
+.card .cover { height: 156px; }
+@media (max-width: 640px) { .card .cover { height: 140px; } }
