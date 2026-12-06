@@ -10,6 +10,13 @@ No build step, no dependencies, works offline.
 - **On your phone (same Wi-Fi):** run `node serve.js`, find your PC's IP (`ipconfig` → IPv4), then open `http://<that-ip>:8765` on the phone. Add it to your home screen for one-tap access.
 - Opening `index.html` directly by double-click won't work in most browsers (they block loading the game files from disk) — use the server.
 
+## Online copy (GitHub Pages)
+
+- Site: <https://rafapd.github.io/ratulbg/> · Repo: <https://github.com/RafaPD/ratulbg>
+- This folder is a git clone of that repo. A Windows scheduled task, **"Rulebook Shelf - GitHub sync"**, runs `tools/sync-to-github.ps1` every 15 minutes: it pulls, commits any changes and pushes. GitHub Pages republishes a minute or two later.
+- Sync right now: run `tools/sync-to-github.ps1` (or `git add -A`, `git commit -m "..."`, `git push`). Problems are logged to `tools/sync.log`.
+- Turn it off: Task Scheduler → delete "Rulebook Shelf - GitHub sync" (or `Unregister-ScheduledTask "Rulebook Shelf - GitHub sync"` in PowerShell).
+
 ## Using it
 
 - Home page: filter by **Co-op / Competitive / Party / Family / 31 Minutos**.
