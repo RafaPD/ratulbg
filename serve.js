@@ -14,9 +14,8 @@ http.createServer((req, res) => {
   if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    // index.html is written as a page fragment (claude.ai adds the document skeleton when publishing);
-    // add the same skeleton here so it renders identically when served locally.
-    if (file.endsWith("index.html")) {
+    // Older fragment-style index.html files get a document skeleton added; full pages are served as-is.
+    if (file.endsWith("index.html") && !/^\s*<!doctype/i.test(String(data))) {
       data = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + data + "</body></html>";
     }
     res.writeHead(200, { "Content-Type": (types[path.extname(file)] || "application/octet-stream") + "; charset=utf-8" });
