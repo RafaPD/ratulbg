@@ -59,6 +59,7 @@
       searchIndex = null;
     },
     loadAll(files) {
+      window.BGWiki.files = files;
       let left = files.length;
       if (!left) return start();
       files.forEach(f => {
@@ -138,6 +139,11 @@
     $("#lang-en").setAttribute("aria-pressed", lang === "en");
     $("#lang-es").setAttribute("aria-pressed", lang === "es");
     $("#foot").textContent = T().foot;
+    const fl = $("#foot-links");
+    if (fl && F) fl.innerHTML = [["#glossary", F.tx("Glossary", "Glosario")], ["#tools", F.tx("Table tools", "Herramientas")], ["#plays", F.tx("Play log", "Registro")]]
+      .map(([h, l]) => `<a href="${h}">${esc(l)}</a>`).join(" · ") + (navigator.serviceWorker ? " · " + esc(F.tx("Works offline after the first visit", "Funciona sin internet después de la primera visita")) : "");
+    const inst = $("#install");
+    if (inst) { inst.setAttribute("aria-label", F ? F.tx("Install the app", "Instalar la app") : "Install"); inst.title = inst.getAttribute("aria-label"); }
   }
   function setLang(l) {
     if (l === lang) return;
@@ -154,56 +160,65 @@
 
   function pills(g) {
     const l = L(g), p = [];
-    if (l.players) p.push(`<span class="pill">👥 ${esc(l.players)}</span>`);
-    if (l.time) p.push(`<span class="pill">⏱ ${esc(l.time)}</span>`);
-    if (l.type) p.push(`<span class="pill">${esc(l.type)}</span>`);
+    if (l.players) p.push(`<span class="pill">${window.UI_ICON("players")}${esc(l.players)}</span>`);
+    if (l.time) p.push(`<span class="pill">${window.UI_ICON("time")}${esc(String(l.time).replace(/\s*\(.*\)$/, ""))}</span>`);
     if (F) p.push(F.complexityPill(g));
     if ((g.expansionsOwned || []).length) p.push(`<span class="pill exp">${esc(T().expShort(g.expansionsOwned.length))}</span>`);
     return p.join("");
   }
+  /* Box sizes on the home shelf vary a little, like real boxes (stable per game). */
+  function boxSize(id) { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return { w: 112 + (h % 34), h: 132 + ((h >> 3) % 46) }; }
 
   /* ================= HOME ================= */
   let homeFilter = "All";
   function renderHome() {
     document.title = "Rulebook Shelf";
     const t = T();
-    const colors = ["var(--coral)", "var(--sun)", "var(--teal)", "var(--accent)"];
+    const tx = F.tx;
+    const shelfGames = games.slice().sort((a, b) => sortName(a).localeCompare(sortName(b)));
+    const q = (href, icon, b, small, id) => `<a class="quick-card" href="${href}"${id ? ` id="${id}"` : ""}><span class="qi">${window.UI_ICON(icon)}</span><b>${esc(b)}</b><small>${esc(small)}</small></a>`;
     app().innerHTML = `
-      <section class="hero">
-        <div class="hero-deco" aria-hidden="true">
-          <div class="d s5">${"<i></i>".repeat(9)}</div><div class="d s3">${"<i></i>".repeat(9)}</div>
-          <svg class="meeple" viewBox="0 0 40 46"><path d="M20 2a7 7 0 0 1 7 7c0 2.6-1.4 4.6-3.2 5.8 5.6 1.2 14.2 4.6 14.2 9 0 2.2-3.8 2.7-7.7 2.4l5.2 15.8c.4 1.4-.6 2-2 2h-8.4L20 34l-5.1 10H6.5c-1.4 0-2.4-.6-2-2l5.2-15.8C5.8 26.5 2 26 2 23.8c0-4.4 8.6-7.8 14.2-9A7 7 0 0 1 20 2z" fill="#ff6b57" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/></svg>
-        </div>
-        <div class="pips" aria-hidden="true">${colors.map(c => `<i style="background:${c}"></i>`).join("")}</div>
-        <h1>${t.heroTitle}</h1>
-        <p class="lede">${esc(t.heroLede)} <b>${games.length}</b> ${esc(t.heroKicker)}.</p>
-        <section class="chat" aria-labelledby="chat-title">
-          <div class="chat-head">
-            <div class="bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/></svg></div>
-            <div><h2 id="chat-title">${esc(t.chatTitle)}</h2><small>${esc(t.chatSub)}</small></div>
+      <section class="home-top bleed">
+        <div class="home-grid">
+          <div class="home-intro">
+            <h1>${t.heroTitle}</h1>
+            <p class="lede">${esc(t.heroLede)} <b>${games.length}</b> ${esc(t.heroKicker)}.</p>
+            <nav class="quick" aria-label="${esc(tx("Helpers", "Ayudas"))}">
+              ${q("#", "compass", tx("What should we play?", "¿Qué jugamos?"), tx("Filter by players, time and complexity", "Filtra por jugadores, tiempo y complejidad"), "quick-pick")}
+              ${q("#glossary", "book", tx("New to board games?", "¿Nuevo en los juegos de mesa?"), tx("The jargon, in plain words", "La jerga, en palabras simples"))}
+              ${q("#tools", "dice", tx("Table tools", "Herramientas de mesa"), tx("First player, dice, timer, turns, score", "Quién empieza, dados, tiempo, turnos, puntos"))}
+              ${q("#plays", "trophy", tx("Play log", "Registro de partidas"), F.playsSummary())}
+            </nav>
           </div>
-          <div class="thread" id="thread" aria-live="polite"></div>
-          <div class="suggest" id="suggest"></div>
-          <form class="ask-row" id="ask-form">
-            <textarea id="ask" rows="1" placeholder="${esc(t.askPh)}" aria-label="${esc(t.chatTitle)}"></textarea>
-            <button class="send" id="send" type="submit"></button>
-          </form>
-        </section>
+          <section class="chat" aria-labelledby="chat-title">
+            <div class="chat-head">
+              <div class="bot" aria-hidden="true">${window.UI_ICON("chat")}</div>
+              <div><h2 id="chat-title">${esc(t.chatTitle)}</h2><small>${esc(t.chatSub)}</small></div>
+            </div>
+            <div class="thread" id="thread" aria-live="polite"></div>
+            <div class="suggest" id="suggest"></div>
+            <form class="ask-row" id="ask-form">
+              <textarea id="ask" rows="1" placeholder="${esc(t.askPh)}" aria-label="${esc(t.chatTitle)}"></textarea>
+              <button class="send" id="send" type="submit"></button>
+            </form>
+          </section>
+        </div>
+        <div class="shelf-wrap"><div class="shelf" aria-label="${esc(tx("The shelf", "La estantería"))}">${shelfGames.map(g => {
+          const img = imgsOf(g)[0], b = boxSize(g.id);
+          return `<a class="spine" href="${link(g.id)}" style="--c:${esc(g.color || "")};--w:${b.w}px;--h:${b.h}px">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy"${posStyle(img)}>` : ""}<span>${esc(L(g).name)}</span></a>`;
+        }).join("")}</div></div>
+        <div class="shelf-hint"><span>${esc(tx("Every box on the shelf. Tap one to open it.", "Todas las cajas de la estantería. Toca una para abrirla."))}</span><span aria-hidden="true">${esc(tx("Swipe for more", "Desliza para ver más"))} →</span></div>
       </section>
-      <nav class="quick" aria-label="${esc(F.tx("Helpers", "Ayudas"))}">
-        <a class="quick-card" href="#glossary"><span aria-hidden="true">📖</span><b>${esc(F.tx("New to board games?", "¿Nuevo en los juegos de mesa?"))}</b><small>${esc(F.tx("The jargon, explained in plain words", "La jerga, explicada en palabras simples"))}</small></a>
-        <a class="quick-card" href="#tools"><span aria-hidden="true">🧰</span><b>${esc(F.tx("Table tools", "Herramientas de mesa"))}</b><small>${esc(F.tx("First player, dice, timer, score pad", "Quién empieza, dados, temporizador, marcador"))}</small></a>
-        <a class="quick-card" href="#" id="quick-pick"><span aria-hidden="true">🧭</span><b>${esc(F.tx("What should we play?", "¿Qué jugamos?"))}</b><small>${esc(F.tx("Filter by players, time and complexity", "Filtra por jugadores, tiempo y complejidad"))}</small></a>
-      </nav>
-      <section aria-labelledby="shelf-title" id="shelf">
+      <section aria-labelledby="shelf-title" id="shelf" class="collection">
         <div class="row-head">
           <h2 id="shelf-title">${esc(t.shelfTitle)}</h2>
+          <p>${esc(tx("Find the right game for tonight's table.", "Encuentra el juego ideal para la mesa de hoy."))}</p>
         </div>
         ${F.finderHtml()}
         ${F.recentHtml()}
         <div class="grid" id="grid"></div>
       </section>`;
-    renderFilters(); renderGrid(); mountChat();
+    renderFilters(); renderGrid(); mountChat("home");
     F.bindFinder(renderGrid, () => { homeFilter = "All"; renderFilters(); renderGrid(); });
     $("#quick-pick").addEventListener("click", e => { e.preventDefault(); $("#shelf").scrollIntoView({ behavior: "smooth", block: "start" }); });
     $("#f-surprise").addEventListener("click", () => {
@@ -231,9 +246,8 @@
       const l = L(g);
       const img = imgsOf(g)[0];
       return `<a class="card" href="${link(g.id)}" style="--c:${esc(g.color || "")}">
-        <div class="cover">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy"${posStyle(img)}>${img.kind === "photo" ? `<span class="kind">${esc(lang === "es" ? "Foto" : "Photo")}</span>` : ""}` : ""}</div>
+        <div class="cover">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy"${posStyle(img)}>` : ""}</div>
         <div class="body">
-          <span class="token" aria-hidden="true">${esc(initials(l.name))}</span>
           <h3>${esc(l.name)}</h3>
           <div class="sub">${esc(l.subtitle || "")}</div>
           <div class="blurb">${esc(l.blurb || "")}</div>
@@ -254,12 +268,6 @@
     if (!available.includes(tab)) tab = available[0] || "guide";
     document.title = `${l.name} · Rulebook Shelf`;
 
-    const stats = [
-      [t.stats.players, l.players], [t.stats.time, l.time], [t.stats.age, l.age], [t.stats.type, l.type],
-      [t.stats.weight, l.weight], [F.tx("Complexity", "Complejidad"), F.complexityText(g)], [F.tx("Time to teach", "Tiempo para explicar"), F.teachTime(g)],
-      [t.stats.designer, g.designer], [t.stats.publisher, g.publisher],
-      [t.stats.expansions, (g.expansionsOwned || []).join(", ")],
-    ].filter(s => s[1]);
 
     const imgs = imgsOf(g);
     const heroImg = imgs[0];
@@ -291,35 +299,70 @@
       }
     }
 
+    const C = `--c:${esc(g.color || "")}`;
+    const spec = (icon, value, label) => value ? `<div class="spec">${icon}<b>${esc(value)}</b><small>${esc(label)}</small></div>` : "";
+    const credits = [[t.stats.designer, g.designer], [t.stats.publisher, g.publisher], [t.stats.expansions, (g.expansionsOwned || []).join(", ")]].filter(s => s[1]);
+    const played = F.playedLine(g);
+    const TAB_IC = { guide: "log", rules: "book", faq: "spark", expansions: "box", tools: "dice", sources: "pen" };
     app().innerHTML = `
-      <div class="crumbs"><a href="#">← ${esc(t.allGames)}</a></div>
-      <header class="game-hero" style="--c:${esc(g.color || "")}">
-        ${heroImg ? `<img src="${esc(heroImg.file)}" alt="${esc(l.name)}"${posStyle(heroImg)}>
-        ${heroImg.kind === "own"
-          ? `<a class="credit" href="${esc(heroImg.file)}" target="_blank" rel="noopener">🔍 ${esc(lang === "es" ? "Ver foto completa" : "View full photo")}</a>`
-          : `<a class="credit" href="${esc(heroImg.page)}" target="_blank" rel="noopener">${esc(heroImg.artist || "Wikimedia Commons")} · ${esc(heroImg.license)}</a>`}` : ""}
+      <header class="game-hero bleed" style="${C}">
+        ${heroImg ? `<img src="${esc(heroImg.file)}" alt="${esc(l.name)}"${posStyle(heroImg)}>` : ""}
+        <div class="hero-links">
+          <a href="#">${window.UI_ICON("arrowL")}${esc(t.allGames)}</a>
+          ${heroImg ? (heroImg.kind === "own"
+            ? `<a class="credit" href="${esc(heroImg.file)}" target="_blank" rel="noopener">${window.UI_ICON("eye")}${esc(F.tx("Full photo", "Foto completa"))}</a>`
+            : `<a class="credit" href="${esc(heroImg.page)}" target="_blank" rel="noopener">${esc(heroImg.artist || "Wikimedia Commons")} · ${esc(heroImg.license)}</a>`) : ""}
+        </div>
         <div class="inner">
-          <span class="token" aria-hidden="true">${esc(initials(l.name))}</span>
           <h1>${esc(l.name)}</h1>
           ${l.subtitle ? `<p class="sub">${esc(l.subtitle)}</p>` : ""}
         </div>
       </header>
-      <div class="stats-bar">${stats.map(s => `<div class="stat"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
-      <div class="actions" style="--c:${esc(g.color || "")}">
-        <a class="btn big" href="${link(g.id, "learn", "0")}">▶ ${esc(F.tx("Learn step by step", "Aprende paso a paso"))}</a>
-        <a class="btn ghost" href="${esc(F.videoUrl(g))}" target="_blank" rel="noopener">📺 ${esc(F.tx("Watch a how-to-play video", "Ver un video de cómo jugar"))}</a>
-        <button type="button" class="btn ghost" id="act-print">🖨 ${esc(F.tx("Print one-pager", "Imprimir guía"))}</button>
-        <button type="button" class="btn ghost" id="act-share">🔗 ${esc(F.tx("Share", "Compartir"))}</button>
-      </div>
-      <nav class="tabs" aria-label="Sections">
-        ${available.map(k => `<a class="tab" href="${link(g.id, k)}" ${k === tab ? 'aria-current="page"' : ""}>${esc(t.tabs[k])}</a>`).join("")}
+      <section class="box-side bleed" style="${C}" aria-label="${esc(F.tx("At a glance", "De un vistazo"))}">
+        <div class="specs">
+          ${spec(window.UI_ICON("players"), l.players, t.stats.players)}
+          ${spec(window.UI_ICON("time"), l.time, F.tx("Playing time", "Duración"))}
+          ${spec(window.UI_ICON("age"), l.age, t.stats.age)}
+          ${spec(F.meterHtml(g), F.levelLabel(g), F.tx("Complexity", "Complejidad"))}
+          ${spec(window.UI_ICON("teach"), F.teachTime(g), F.tx("To teach", "Para explicar"))}
+          ${spec(window.UI_ICON("type"), l.type, t.stats.type)}
+        </div>
+        <div class="credits-line">${credits.map(c => `<span>${esc(c[0])} <b>${esc(c[1])}</b></span>`).join("")}${played ? `<span class="played-line">${played}</span>` : ""}</div>
+        <div class="actions">
+          <a class="btn big" href="${link(g.id, "learn", "0")}">${window.UI_ICON("play")}${esc(F.tx("Learn step by step", "Aprende paso a paso"))}</a>
+          <a class="btn ghost" href="${esc(F.videoUrl(g))}" target="_blank" rel="noopener">${window.UI_ICON("video")}${esc(F.tx("How-to-play videos", "Videos de cómo jugar"))}</a>
+          <button type="button" class="btn ghost" id="act-qr">${window.UI_ICON("qr")}${esc(F.tx("Share at the table", "Compartir en la mesa"))}</button>
+          <a class="btn ghost" href="#plays--${esc(g.id)}">${window.UI_ICON("trophy")}${esc(F.tx("Log a play", "Anotar partida"))}</a>
+          <button type="button" class="btn ghost" id="act-print">${window.UI_ICON("print")}${esc(F.tx("Print", "Imprimir"))}</button>
+        </div>
+      </section>
+      <nav class="tabs" aria-label="Sections" style="${C}">
+        ${available.map(k => `<a class="tab" href="${link(g.id, k)}" ${k === tab ? 'aria-current="page"' : ""}>${window.UI_ICON(TAB_IC[k])}${esc(t.tabs[k])}</a>`).join("")}
       </nav>
-      <div class="layout ${toc ? "" : "single"}" style="--c:${esc(g.color || "")}">${body}${toc}</div>`;
-
+      <div class="layout ${toc ? "" : "single"}" style="${C}">${body}${toc}</div>
+      <button type="button" class="ask-fab" id="ask-fab">${window.UI_ICON("chat")}<span>${esc(F.tx("Ask about ", "Pregunta sobre ") + l.name)}</span></button>
+      <div class="ask-sheet" id="ask-sheet" hidden>
+        <div class="sheet-head"><b>${esc(F.tx("Ask about ", "Pregunta sobre ") + l.name)}</b><button type="button" id="ask-close" aria-label="${esc(F.tx("Close", "Cerrar"))}">${window.UI_ICON("close")}</button></div>
+        <section class="chat" aria-label="${esc(t.chatTitle)}">
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <div class="suggest" id="suggest"></div>
+          <form class="ask-row" id="ask-form">
+            <textarea id="ask" rows="1" placeholder="${esc(F.tx("e.g. What happens when…", "ej. ¿Qué pasa cuando…"))}" aria-label="${esc(t.chatTitle)}"></textarea>
+            <button class="send" id="send" type="submit"></button>
+          </form>
+        </section>
+      </div>`;
+    mountChat("g:" + g.id);
+    const sheet = $("#ask-sheet"), fab = $("#ask-fab");
+    const openSheet = on => { sheet.hidden = !on; fab.hidden = on; chat.open = on; if (on) { const ta = $("#ask"); ta && ta.focus(); const th = $("#thread"); th.scrollTop = th.scrollHeight; } };
+    fab.addEventListener("click", () => openSheet(true));
+    $("#ask-close").addEventListener("click", () => openSheet(false));
+    if (chat.turns.length && chat.open) openSheet(true);
+    $("#act-qr").addEventListener("click", () => F.openQR(g));
+    if (tab === "guide") $("#prose").insertAdjacentHTML("afterend", F.similarHtml(g));
     const btn = $("#tr-btn");
     if (btn) btn.addEventListener("click", () => translateSection(g, tab, btn));
     F.noteRecent(g.id);
-    $("#act-share").addEventListener("click", e => F.share(g, e.currentTarget));
     $("#act-print").addEventListener("click", () => {
       if (tab !== "guide") { location.hash = link(g.id); setTimeout(() => window.print(), 400); } else window.print();
     });
@@ -708,14 +751,20 @@
   }
 
   /* ================= CHAT ================= */
-  const chat = { turns: [], busy: false, ctl: null };   // turns: {role, text, cites:[{label,href}], note}
+  /* One conversation per place: the home chat and one per game ("g:<id>"). turns: {role, text, cites:[{label,href}], note} */
+  const chats = {};
+  let chat = null;
+  function useChat(key) { chat = chats[key] || (chats[key] = { turns: [], busy: false, ctl: null, game: key.startsWith("g:") ? key.slice(2) : null }); return chat; }
+  useChat("home");
 
-  function mountChat() {
+  function mountChat(key) {
     const t = T();
+    useChat(key || "home");
+    const gq = chat.game && F.gameQuestions(byId[chat.game]);
     const thread = $("#thread");
     thread.innerHTML = "";
     chat.turns.forEach(turn => thread.appendChild(bubble(turn)));
-    $("#suggest").innerHTML = chat.turns.length ? "" : t.suggestions.map(s => `<button type="button">${esc(s)}</button>`).join("");
+    $("#suggest").innerHTML = chat.turns.length ? "" : (gq || t.suggestions).map(s => `<button type="button">${esc(s)}</button>`).join("");
     $("#suggest").querySelectorAll("button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
     const ta = $("#ask");
     ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(140, ta.scrollHeight) + "px"; });
@@ -760,26 +809,29 @@
   const citeOf = c => ({ label: `${L(c.g).name} › ${c.title || T().tabs[c.tab]}`, href: link(c.g.id, c.tab, c.anchor) });
 
   async function ask(q) {
+    const c = chat;
+    c.open = true;
     const t = T();
     const thread = $("#thread");
     $("#suggest").innerHTML = "";
     const userTurn = { role: "user", text: q };
-    chat.turns.push(userTurn);
+    c.turns.push(userTurn);
     thread.appendChild(bubble(userTurn));
     const botTurn = { role: "bot", text: "", pending: true, cites: [] };
-    chat.turns.push(botTurn);
+    c.turns.push(botTurn);
     const div = bubble(botTurn);
     thread.appendChild(div);
     thread.scrollTop = thread.scrollHeight;
-    chat.busy = true; paintSend();
+    c.busy = true; paintSend();
 
     // Keep game context across follow-ups: games named in earlier questions.
-    const earlier = chat.turns.filter(x => x.role === "user").slice(-3).map(x => x.text).join(" ");
+    const earlier = c.turns.filter(x => x.role === "user").slice(-3).map(x => x.text).join(" ");
     const focus = gameMentions(q).length ? [] : gameMentions(earlier);
-    const { chunks } = retrieve(q, 8, focus);
+    const qx = c.game && !gameMentions(q).length ? q + " " + byId[c.game].name : q;
+    const { chunks } = retrieve(qx, 8, c.game ? [c.game] : focus);
 
     await claudeReady;
-    if (!sampleFn) { return finishFallback(div, botTurn, chunks, null); }
+    if (!sampleFn) { return finishFallback(div, botTurn, chunks, null, c); }
 
     // Build a numbered excerpt list; tools can add more refs.
     const refs = [];
@@ -794,11 +846,12 @@
       `Write the answer in ${answerLang}. Be brief and concrete: a direct answer first, then short bullets if needed. Markdown is allowed (bold, lists, small tables). No headings.\n` +
       "Finish with one final line exactly like: REFS: R1, R4  (the excerpt ids you relied on). Never mention excerpt ids anywhere else.\n" +
       (toolsOK ? "If the excerpts look unrelated, call search_rules (English keywords work best: the rules are written in English) or read_section before answering.\n" : "") +
+      (c.game ? "The player is on the page for " + byId[c.game].name + ": questions are about that game unless they name another.\n" : "") +
       "Games on the shelf: " + games.map(g => `${g.name} (id: ${g.id})`).join("; ") + ".\n\n" +
       "RULES EXCERPTS:\n" + (excerpts || "(none matched)");
 
     const history = [];
-    const prior = chat.turns.slice(0, -2).slice(-6);
+    const prior = c.turns.slice(0, -2).slice(-6);
     prior.forEach(x => { if (x.text) history.push({ role: x.role === "user" ? "user" : "assistant", content: x.text.slice(0, 2000) }); });
     const input = [{ role: "user", content: instructions }, ...history, { role: "user", content: q }];
 
@@ -823,11 +876,11 @@
       },
     ] : undefined;
 
-    chat.ctl = new AbortController();
+    c.ctl = new AbortController();
     const clean = s => s.replace(/\n?\s*REFS:[^\n]*\s*$/i, "").replace(/\s*\[R\d+(?:,\s*R\d+)*\]/g, "").trim();
     try {
       const opts = {
-        cache: false, signal: chat.ctl.signal,
+        cache: false, signal: c.ctl.signal,
         onText: ({ text }) => { botTurn.pending = false; botTurn.text = clean(text); fillBubble(div, botTurn); thread.scrollTop = thread.scrollHeight; },
       };
       if (tools) opts.tools = tools;
@@ -843,7 +896,7 @@
       const code = e && e.code;
       if (code === "not_granted" || code === "sampling_disabled" || code === "capability_disabled" || code === "not_declared") {
         sampleFn = null;
-        return finishFallback(div, botTurn, chunks, t.errDenied);
+        return finishFallback(div, botTurn, chunks, t.errDenied, c);
       }
       botTurn.pending = false;
       botTurn.text = clean((e && e.text) || "");
@@ -852,7 +905,7 @@
       if (!botTurn.text && code === "cancelled") botTurn.text = "…";
       fillBubble(div, botTurn);
     } finally {
-      chat.busy = false; chat.ctl = null; paintSend();
+      c.busy = false; c.ctl = null; paintSend();
       thread.scrollTop = thread.scrollHeight;
     }
   }
@@ -860,7 +913,8 @@
     const seen = new Set();
     return list.filter(c => !seen.has(c.href) && seen.add(c.href)).slice(0, 5);
   }
-  function finishFallback(div, botTurn, chunks, lead) {
+  function finishFallback(div, botTurn, chunks, lead, c) {
+    c = c || chat;
     const t = T();
     // Prefer sections in the reader's language when they score about as well.
     chunks = chunks.filter(c => c.lang !== "any" && c.anchor);
@@ -875,7 +929,7 @@
       botTurn.note = t.offlineNote;
     }
     fillBubble(div, botTurn);
-    chat.busy = false; paintSend();
+    c.busy = false; paintSend();
   }
 
   /* ================= ROUTER ================= */
@@ -884,6 +938,7 @@
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     if (!h) return { view: "home" };
     if (h === "glossary" || h === "tools") return { view: h };
+    if (h === "plays" || h.startsWith("plays--")) return { view: "plays", id: h.split("--")[1] };
     const [id, tab, anchor] = h.split("--");
     return byId[id] ? { view: "game", id, tab: tab || "guide", anchor } : { view: "home" };
   }
@@ -894,12 +949,28 @@
     if (r.view === "game") renderGame(r.id, r.tab, r.anchor);
     else if (r.view === "glossary") F.renderGlossary(app());
     else if (r.view === "tools") F.renderToolsPage(app());
+    else if (r.view === "plays") F.renderPlays(app(), r.id);
     else { renderHome(); if (!keepScroll) window.scrollTo(0, 0); }
+  }
+
+  /* Installable, offline-ready app: register the service worker, then ask it to keep every game file and photo. */
+  function setupOffline() {
+    let deferred = null;
+    const inst = $("#install");
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; inst && inst.classList.add("on"); });
+    if (inst) inst.addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; inst.classList.remove("on"); });
+    window.addEventListener("appinstalled", () => inst && inst.classList.remove("on"));
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register("sw.js").then(reg => navigator.serviceWorker.ready).then(reg => {
+      const urls = (window.BGWiki.files || []).map(f => "games/" + f);
+      Object.values(window.IMAGES || {}).forEach(list => (list || []).forEach(i => i && i.file && urls.push(i.file)));
+      if (reg.active) reg.active.postMessage({ type: "precache", urls });
+    }).catch(() => {});
   }
 
   function start() {
     F = window.BGFeatures({
-      lang: () => lang, esc, fold, store, byId, L, link, imgsOf, introOf, sectionMd, glanceHtml,
+      lang: () => lang, esc, fold, store, byId, games, L, T, link, imgsOf, introOf, sectionMd, glanceHtml, pills, posStyle,
       decorate: (html, tab) => decorateBullets(decorateHeadings(html, tab), tab),
     });
     paintChrome();
@@ -926,6 +997,7 @@
       if (e.key === "Escape" && document.activeElement === input) { input.value = ""; searchQ = ""; input.blur(); route(); }
     });
     route();
+    setupOffline();
     // Re-paint once the Claude runtime answers (translation buttons appear only when available).
     claudeReady.then(() => { if (parseHash().view === "game" && lang === "es" && !searchQ) route(true); });
   }

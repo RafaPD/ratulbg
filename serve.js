@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const root = __dirname;
 const port = Number(process.env.PORT) || 8765;
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".md": "text/plain" };
+const types = { ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".md": "text/plain" };
 
 http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
