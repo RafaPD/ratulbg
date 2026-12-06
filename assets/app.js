@@ -10,7 +10,8 @@
   const contentById = {};
   /* English text of a tab: an expanded guide from games/content/ wins over the game file's own. */
   const enMd = (g, tab) => (tab === "guide" && contentById[g.id] && contentById[g.id].en && contentById[g.id].en.guide) || g.sections[tab] || "";
-  const TAB_KEYS = ["guide", "rules", "faq", "expansions", "sources"];
+  const TAB_KEYS = ["guide", "rules", "faq", "expansions", "tools", "sources"];
+  let F = null;   // newcomer features (assets/features.js), created in start()
   const $ = sel => document.querySelector(sel);
   const app = () => $("#app");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -156,6 +157,7 @@
     if (l.players) p.push(`<span class="pill">👥 ${esc(l.players)}</span>`);
     if (l.time) p.push(`<span class="pill">⏱ ${esc(l.time)}</span>`);
     if (l.type) p.push(`<span class="pill">${esc(l.type)}</span>`);
+    if (F) p.push(F.complexityPill(g));
     if ((g.expansionsOwned || []).length) p.push(`<span class="pill exp">${esc(T().expShort(g.expansionsOwned.length))}</span>`);
     return p.join("");
   }
@@ -188,14 +190,26 @@
           </form>
         </section>
       </section>
-      <section aria-labelledby="shelf-title">
+      <nav class="quick" aria-label="${esc(F.tx("Helpers", "Ayudas"))}">
+        <a class="quick-card" href="#glossary"><span aria-hidden="true">📖</span><b>${esc(F.tx("New to board games?", "¿Nuevo en los juegos de mesa?"))}</b><small>${esc(F.tx("The jargon, explained in plain words", "La jerga, explicada en palabras simples"))}</small></a>
+        <a class="quick-card" href="#tools"><span aria-hidden="true">🧰</span><b>${esc(F.tx("Table tools", "Herramientas de mesa"))}</b><small>${esc(F.tx("First player, dice, timer, score pad", "Quién empieza, dados, temporizador, marcador"))}</small></a>
+        <a class="quick-card" href="#" id="quick-pick"><span aria-hidden="true">🧭</span><b>${esc(F.tx("What should we play?", "¿Qué jugamos?"))}</b><small>${esc(F.tx("Filter by players, time and complexity", "Filtra por jugadores, tiempo y complejidad"))}</small></a>
+      </nav>
+      <section aria-labelledby="shelf-title" id="shelf">
         <div class="row-head">
           <h2 id="shelf-title">${esc(t.shelfTitle)}</h2>
-          <div class="filters" role="group" id="filters"></div>
         </div>
+        ${F.finderHtml()}
+        ${F.recentHtml()}
         <div class="grid" id="grid"></div>
       </section>`;
     renderFilters(); renderGrid(); mountChat();
+    F.bindFinder(renderGrid, () => { homeFilter = "All"; renderFilters(); renderGrid(); });
+    $("#quick-pick").addEventListener("click", e => { e.preventDefault(); $("#shelf").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $("#f-surprise").addEventListener("click", () => {
+      const list = visibleGames();
+      if (list.length) location.hash = link(list[Math.floor(Math.random() * list.length)].id);
+    });
   }
   function renderFilters() {
     const t = T();
@@ -203,10 +217,16 @@
     box.innerHTML = Object.keys(t.filters).map(k => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === homeFilter}">${esc(t.filters[k])}</button>`).join("");
     box.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { homeFilter = b.dataset.f; renderFilters(); renderGrid(); }));
   }
-  function renderGrid() {
+  function visibleGames() {
     const match = g => homeFilter === "All" ||
       (homeFilter === "31 Minutos" ? g.group === "31 Minutos" : (g.tags || []).includes(homeFilter) || g.type === homeFilter);
-    const list = games.filter(match).sort((a, b) => sortName(a).localeCompare(sortName(b)));
+    return games.filter(g => match(g) && F.finderMatch(g)).sort((a, b) => sortName(a).localeCompare(sortName(b)));
+  }
+  function renderGrid() {
+    const list = visibleGames();
+    const cnt = $("#f-count");
+    if (cnt) cnt.textContent = F.tx(`${list.length} of ${games.length} games match`, `${list.length} de ${games.length} juegos coinciden`);
+    if (!list.length) { $("#grid").innerHTML = `<p class="empty">${esc(F.tx("No game fits all of that — try loosening one filter.", "Ningún juego cumple todo eso — prueba quitando un filtro."))}</p>`; return; }
     $("#grid").innerHTML = list.map(g => {
       const l = L(g);
       const img = imgsOf(g)[0];
@@ -229,20 +249,24 @@
     const t = T();
     if (!g) { app().innerHTML = `<p>${esc(t.notFound)} <a href="#">${esc(t.backHome)}</a></p>`; return; }
     const l = L(g);
-    const available = TAB_KEYS.filter(k => k === "sources" ? (g.sources || []).length : g.sections[k]);
+    if (tab === "learn") { F.noteRecent(g.id); return F.renderTeach(app(), g, anchor); }
+    const available = TAB_KEYS.filter(k => k === "sources" ? (g.sources || []).length : k === "tools" || g.sections[k]);
     if (!available.includes(tab)) tab = available[0] || "guide";
     document.title = `${l.name} · Rulebook Shelf`;
 
     const stats = [
       [t.stats.players, l.players], [t.stats.time, l.time], [t.stats.age, l.age], [t.stats.type, l.type],
-      [t.stats.weight, l.weight], [t.stats.designer, g.designer], [t.stats.publisher, g.publisher],
+      [t.stats.weight, l.weight], [F.tx("Complexity", "Complejidad"), F.complexityText(g)], [F.tx("Time to teach", "Tiempo para explicar"), F.teachTime(g)],
+      [t.stats.designer, g.designer], [t.stats.publisher, g.publisher],
       [t.stats.expansions, (g.expansionsOwned || []).join(", ")],
     ].filter(s => s[1]);
 
     const imgs = imgsOf(g);
     const heroImg = imgs[0];
     let body = "", toc = "";
-    if (tab === "sources") {
+    if (tab === "tools") {
+      body = F.toolsHtml(g);
+    } else if (tab === "sources") {
       body = `<div class="prose sources"><h2 id="sources">${esc(t.sourcesTitle)}</h2><ul>${
         g.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>${s.note ? ` — <span class="sub">${esc(s.note)}</span>` : ""}</li>`).join("")
       }</ul><p class="empty">${esc(t.sourcesNote)}</p>${imgs.length ? `<h2 id="image-credits">${esc(lang === "es" ? "Créditos de imágenes" : "Image credits")}</h2><ul class="credits">${
@@ -281,6 +305,12 @@
         </div>
       </header>
       <div class="stats-bar">${stats.map(s => `<div class="stat"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
+      <div class="actions" style="--c:${esc(g.color || "")}">
+        <a class="btn big" href="${link(g.id, "learn", "0")}">▶ ${esc(F.tx("Learn step by step", "Aprende paso a paso"))}</a>
+        <a class="btn ghost" href="${esc(F.videoUrl(g))}" target="_blank" rel="noopener">📺 ${esc(F.tx("Watch a how-to-play video", "Ver un video de cómo jugar"))}</a>
+        <button type="button" class="btn ghost" id="act-print">🖨 ${esc(F.tx("Print one-pager", "Imprimir guía"))}</button>
+        <button type="button" class="btn ghost" id="act-share">🔗 ${esc(F.tx("Share", "Compartir"))}</button>
+      </div>
       <nav class="tabs" aria-label="Sections">
         ${available.map(k => `<a class="tab" href="${link(g.id, k)}" ${k === tab ? 'aria-current="page"' : ""}>${esc(t.tabs[k])}</a>`).join("")}
       </nav>
@@ -288,6 +318,14 @@
 
     const btn = $("#tr-btn");
     if (btn) btn.addEventListener("click", () => translateSection(g, tab, btn));
+    F.noteRecent(g.id);
+    $("#act-share").addEventListener("click", e => F.share(g, e.currentTarget));
+    $("#act-print").addEventListener("click", () => {
+      if (tab !== "guide") { location.hash = link(g.id); setTimeout(() => window.print(), 400); } else window.print();
+    });
+    if (tab === "tools") F.bindTools(g);
+    if (tab === "guide") F.glossify(document.querySelector(".intro"), $("#prose"));
+    if (tab === "guide" || tab === "rules") F.setupChecklists($("#prose"), g.id + "-" + tab);
 
     if (anchor) {
       const el = document.getElementById(anchor);
@@ -402,16 +440,19 @@
     const steps = v[lang] || v.en || [];
     const pick = (en, es) => (lang === "es" ? es : en);
     let html = "";
-    if (steps.length) {
-      html += `<h2 class="glance-title">${esc(lang === "es" ? "Tu turno de un vistazo" : "Your turn at a glance")}</h2>
-        <div class="glance">${steps.map(([ic, title, text]) => `<div class="step">${window.ICON(ic)}<b>${esc(title)}</b><span>${esc(text)}</span></div>`).join("")}</div>`;
-    }
+    if (steps.length) html += `<h2 class="glance-title">${esc(lang === "es" ? "Tu turno de un vistazo" : "Your turn at a glance")}</h2>` + glanceHtml(g);
     const figs = (v.figs || []).map(name => window.FIGS && window.FIGS[name] && window.FIGS[name](pick)).filter(Boolean);
     if (figs.length) html += `<div class="figs">${figs.map(f => `<figure class="fig">${f.svg}<figcaption>${esc(f.cap)}</figcaption></figure>`).join("")}</div>`;
     html += galleryBlock(g);
     return html;
   }
 
+  function glanceHtml(g) {
+    const v = visuals[g.id];
+    if (!v || !window.ICON) return "";
+    const steps = v[lang] || v.en || [];
+    return steps.length ? `<div class="glance">${steps.map(([ic, title, text]) => `<div class="step">${window.ICON(ic)}<b>${esc(title)}</b><span>${esc(text)}</span></div>`).join("")}</div>` : "";
+  }
   function posStyle(i) { return i && i.pos ? ` style="object-position:${esc(i.pos)}"` : ""; }
 
   /* "What is this game?" card at the top of the Player guide (games/intros.js). */
@@ -842,6 +883,7 @@
   function parseHash() {
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     if (!h) return { view: "home" };
+    if (h === "glossary" || h === "tools") return { view: h };
     const [id, tab, anchor] = h.split("--");
     return byId[id] ? { view: "game", id, tab: tab || "guide", anchor } : { view: "home" };
   }
@@ -850,10 +892,16 @@
     if (searchQ) return renderSearch(searchQ);
     const r = parseHash();
     if (r.view === "game") renderGame(r.id, r.tab, r.anchor);
+    else if (r.view === "glossary") F.renderGlossary(app());
+    else if (r.view === "tools") F.renderToolsPage(app());
     else { renderHome(); if (!keepScroll) window.scrollTo(0, 0); }
   }
 
   function start() {
+    F = window.BGFeatures({
+      lang: () => lang, esc, fold, store, byId, L, link, imgsOf, introOf, sectionMd, glanceHtml,
+      decorate: (html, tab) => decorateBullets(decorateHeadings(html, tab), tab),
+    });
     paintChrome();
     // The header is taller on phones (two rows); sticky tabs sit right under it.
     const bar = document.querySelector(".topbar");
