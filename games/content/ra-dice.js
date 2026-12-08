@@ -2,141 +2,198 @@ BGWiki.registerContent({
 id: "ra-dice",
 es: {
 subtitle: "El clásico egipcio de Knizia como un juego rápido de tirar y guardar dados",
-blurb: "Tira cinco dados hasta tres veces para avanzar faraones, crecidas del Nilo, civilizaciones y monumentos — pero cada Sol que sale acerca a Ra al final de la época.",
+blurb: "Tira cinco dados hasta tres veces para avanzar faraones, crecidas del Nilo, civilizaciones y monumentos — pero cada símbolo de Ra que sale acerca a Ra al final de la época.",
 guide: `
 # Objetivo
-Más puntos tras **3 épocas**. Avanza en los tracks de Faraón y Nilo, junta Civilizaciones en cada época y construye Monumentos para el final del juego.
+Más puntos tras **3 épocas**. Avanza en los tracks de Faraón y Nilo, haz crecer tu Civilización en cada época y construye Monumentos para el final del juego.
 
 # Tu turno
-1. **Tira los 5 dados.** Cada **Sol** va al track del Sol frente a Ra — los Soles se quedan fijos.
-2. **Vuelve a tirar** los dados que quieras, **hasta 2 veces más**. Los Soles nuevos también se quedan fijos.
-3. **Usa los dados**, en el orden que quieras, cada dado una vez.
+1. **Tira los 5 dados.** Cada símbolo de **Ra** va al track de Ra, a la derecha de la figura de Ra — esos dados se quedan fijos.
+2. **Vuelve a tirar** los demás dados, **hasta 2 veces más**. Los nuevos símbolos de Ra también se quedan fijos.
+3. **Aplica los dados** a las zonas de puntuación. Cada dado se usa una vez; los que no puedas usar se pierden.
 
-# Qué hace cada cara
-| Cara | Efecto |
+# Qué hace cada símbolo
+| Símbolo | Efecto |
 |---|---|
 | Faraón | +1 en el track de Faraón por dado |
-| Nilo | +1 en el track del Nilo por dado — o **3 Nilos = Crecida** (marcador extra en tu casilla del Nilo) |
-| Civilización | 3 dados = 1 marcador · 4 = 2 · 5 = 3 (color del dado = color de la casilla) |
-| Monumento | 1 dado = 1 marcador en una casilla vacía de ese color; +2 dados por cada marcador extra |
-| Anj (Ankh) | comodín para Faraón, Nilo, Civilización o Monumento (necesitas al menos un dado real de ese tipo) — o **2 Anj = 2 puntos** |
-| Sol | 1–2 Soles: Ra avanza esas casillas · 3 Soles: **+3 puntos**, Ra no se mueve · 4–5 Soles: Ra no se mueve y puedes provocar un **Desastre** |
+| Nilo | +1 en el track del Nilo por dado — o **3 dados = Crecida del Nilo** (un marcador en la zona de Crecida) |
+| Civilización | 3 dados = 1 marcador · 4 = 2 · 5 = 3, en casillas del color de dados de Civilización reales |
+| Monumento | 1 dado = 1 marcador en una casilla vacía de ese color; cada Monumento extra en el turno cuesta 2 dados más |
+| Anj (Ankh) | comodín: un dado extra de un símbolo que **sí sacaste** este turno (no Ra) — o **2 Anj = 2 puntos** |
+| Ra | 1–2: Ra avanza esas casillas · 3: **+3 puntos**, Ra no se mueve · 4–5: Ra no se mueve y puedes provocar un **Desastre** |
 
 # La época termina cuando
-Ra llega al final del track del Sol. Termina tu turno y luego se puntúa.
+Ra llega o pasa el final del track de Ra. Termina tu turno y luego se puntúa.
 
 # Puntuación de cada época
-| Track | Puntos |
+| Zona | Puntos |
 |---|---|
-| Faraón | el más avanzado **+5** (luego retrocede 2) · el último **−2** (luego avanza 1) |
-| Nilo | solo si hiciste crecida: puntúas el valor de tu casilla y te quedas con un solo marcador |
+| Faraón | el más avanzado **+5** (luego retrocede 2) · el menos avanzado **−2** (luego avanza 1) |
+| Nilo | solo con **al menos 1 marcador de Crecida**: puntúas el valor de tu casilla del Nilo y quitas tus marcadores de Crecida |
 | Civilización | 0 marcadores **−5** · 1–2 → 0 · 3 → +5 · 4 → +10 · 5 → +15, y luego se quitan |
 
 # Fin del juego
-Tras la época 3 también se puntúan los **Monumentos**: según en cuántas columnas estás (hasta 6 → 1 punto cada una, 7 → 10, 8 → 15) más **+5 / +10 / +15** por tener 3 / 4 / 5 marcadores tuyos en una columna. Gana quien tenga más puntos.
+Tras la época 3 también se puntúan los **Monumentos**: columnas donde estás (1–6 → 1 punto cada una, 7 → 10, 8 → 15) más **+5 / +10 / +15** por cada columna con 3 / 4 / 5 marcadores tuyos. Gana quien tenga más puntos.
 
 > [!TIP]
-> Ra solo avanza con 1 o 2 Soles. Sacar 3 Soles son puntos gratis y le da tiempo a todos — y con 4 o más puedes pegarles a los demás con un Desastre.
+> Ra solo avanza con 1 o 2 símbolos de Ra. Sacar tres de golpe son puntos gratis y le da tiempo a todos — y con cuatro o más puedes pegarles a los demás con un Desastre.
 `,
 rules: `
 > [!NOTE]
-> Resumen basado en la transcripción del reglamento y las preguntas frecuentes de RulesPal. Algunos detalles vienen impresos en el tablero (la casilla inicial de Ra según el número de jugadores, la tabla de Monumentos entre 2 y 6 columnas) — revísalo si hay dudas.
+> Basado en el reglamento oficial de 25th Century Games (edición 2025), que además agrega un modo solitario.
 
 # Componentes
-Tablero (track del Sol, track de Faraón, track del Nilo, track de puntos, zona de Civilización, zona de Monumentos), 5 dados de cinco colores, 1 figura de Ra, marcadores de madera de los colores de cada jugador y tarjetas de resumen.
+Tablero, figura de Ra, 5 dados y reglamento. Para cada uno de 4 colores (azul, verde, rojo, amarillo): 22 marcadores, 1 disco de puntos y 1 tarjeta de referencia.
+
+## El tablero
+- **Track de Ra** arriba, con casillas iniciales según el número de jugadores.
+- **Track de Faraón** y **track del Nilo**, con la **zona de Crecida** a la izquierda del track del Nilo.
+- **Zona de Civilización** (casillas de colores) y **zona de Monumentos** (8 columnas de casillas de colores).
+- **Track de puntos** alrededor del borde.
 
 ## Los dados
-Cada dado tiene **Sol**, **Faraón**, **Nilo**, **Civilización**, **Monumento** y **Anj**. Las caras de Civilización y Monumento tienen **el color del dado**, que decide qué casilla de color puedes marcar.
+Símbolos: **Ra**, **Faraón**, **Nilo**, **Civilización**, **Monumento** y **Anj**. Cada dado tiene su propio color, y ese color decide dónde pueden ir los marcadores de Civilización y Monumento.
 
 # Preparación
-1. Pon a Ra en la casilla del track del Sol marcada con el **número de jugadores**.
-2. Cada quien toma una tarjeta de resumen y los marcadores de su color.
-3. Todos ponen un marcador en la casilla **0** del track de Faraón y otro en la casilla **0** del track del Nilo (a la izquierda de la primera casilla impresa).
-4. En el track de puntos: quien empieza en **10**, el siguiente en **11**, luego **12**, y así.
+1. Tablero al centro; dados a la mano.
+2. Pon la figura de Ra en la casilla del track de Ra que corresponde al **número de jugadores**.
+3. Cada quien toma 22 marcadores, el disco de puntos y la tarjeta de referencia de un color.
+4. Cada quien pone un marcador en la **primera casilla** del track de Faraón y otro en la del track del Nilo.
+5. Elijan al azar quién empieza. Los discos van en el track de puntos: quien empieza en **10**, el siguiente en sentido horario en **11**, y así.
 
 # Un turno
-1. Tira los 5 dados. Pon cada Sol en el track del Sol, uno por casilla, empezando frente a Ra (más allá del final si hace falta). Los Soles no se vuelven a tirar.
-2. Puedes volver a tirar cualquiera de los otros dados. Los Soles nuevos van al track.
-3. Puedes volver a tirar una vez más (3 tiradas en total). Los Soles nuevos van al track.
-4. Usa tus dados en el orden que quieras. Cada dado se usa una vez; no tienes que usarlos todos.
+1. Tira los cinco dados. Pon de inmediato cada dado con **Ra** en el track de Ra, uno por casilla, a la derecha de la figura de Ra (más allá del final si hace falta).
+2. Puedes volver a tirar algunos o todos los dados restantes. Los nuevos Ra se colocan igual.
+3. Puedes volver a tirar una vez más, colocando los Ra como siempre.
+4. Aplica los dados a las zonas de puntuación. Cada dado sirve para una sola acción. Un dado que no puedas usar se pierde — no se guarda para otro turno.
 
-# Cómo se usan los dados
+## Cómo indica los costos la tarjeta de referencia
+- **Obligatorio:** símbolo oscuro — el dado debe mostrar exactamente ese símbolo.
+- **Se permite Anj:** símbolo partido — ese símbolo o un Anj.
+- **Opcional:** símbolo claro — un dado extra opcional que aumenta el efecto.
+
+# Acciones
 ## Faraón
-Cada Faraón avanza tu marcador de Faraón 1 casilla (máximo 12). Si usas al menos un Faraón real, los Anj pueden sumar más pasos.
+Cada dado aplicado avanza tu marcador de Faraón una casilla. No puede pasar del final del track.
 
-## Nilo y Crecida
-- Cada Nilo avanza tu marcador del Nilo 1 casilla (máximo 12). Los Anj pueden sumar pasos si usas al menos un Nilo real.
-- **Crecida:** en vez de avanzar, gasta **3 Nilos** (los Anj pueden reemplazar 1 o 2) para poner un **marcador extra** encima de tu marcador del Nilo. Puedes hacer crecida más de una vez, incluso estando en la casilla 0.
+## Nilo
+- **Avanzar:** cada dado aplicado avanza tu marcador del Nilo una casilla (sin pasar del final).
+- **Crecida del Nilo:** con 3 dados (Nilo, más Anj si hace falta), pon uno de tus marcadores en la **zona de Crecida**. Puedes hacer crecida de nuevo en turnos posteriores, y puedes hacer las dos acciones del Nilo en el mismo turno si tienes suficientes dados.
+- Los marcadores de Crecida no se mueven cuando avanza tu marcador del Nilo.
 
 ## Civilización
-- **3** dados de Civilización → pones **1** marcador; **4** → **2** marcadores; **5** → **3** marcadores. Los Anj cuentan, pero al menos un dado debe ser una Civilización real.
-- Cada marcador va en una casilla cuyo color coincida con uno de los dados de Civilización reales que usaste.
-- Máximo un marcador tuyo por casilla de color, y cada casilla admite como máximo **jugadores − 1** marcadores.
+| Dados | Acción |
+|---|---|
+| 3 | Crecer 1 nivel: pones 1 marcador |
+| 4 | Crecer 2 niveles: pones 2 marcadores, en casillas distintas |
+| 5 | Crecer 3 niveles: pones 3 marcadores, en casillas distintas |
+- Cada marcador va en una casilla del color de un dado de Civilización **real** (nunca el color de un Anj).
+- Solo un marcador tuyo por casilla, y cada casilla admite como máximo **jugadores − 1** marcadores en total.
 
 ## Monumento
-- **1** dado de Monumento de un color → 1 marcador en una casilla de Monumento **vacía** de ese color.
-- Cada marcador extra en el mismo turno cuesta **2 dados más** (2 Monumentos, o 1 Monumento + 1 Anj). Debe ir en una columna donde todavía no tengas marcador, en un color que coincida con uno de los dados de Monumento reales. Dos Anj solos no alcanzan.
+- **1.er Monumento del turno (1 dado):** pon un marcador en cualquier casilla de Monumento **vacía** del color del dado — en cualquier columna, sin importar tus marcadores anteriores.
+- **2.º y 3.er Monumento del turno (2 dados extra cada uno):** igual, pero el marcador debe ir en una columna donde **no tengas ningún marcador** todavía.
+- Los Anj ayudan a completar los dados, pero su color no cuenta.
 
 ## Anj
-Comodín: cuenta como Faraón, Nilo, Civilización o Monumento (un uso por dado), siguiendo las reglas de arriba. O gasta **2 Anj** juntos para ganar **2 puntos** al momento.
+- Comodín: cuenta como un dado extra de un símbolo que **sí sacaste** este turno (nunca Ra). No puede ser un símbolo que no sacaste. Cada Anj se usa una vez.
+- O aplica **2 Anj juntos** para ganar **2 puntos** al momento.
 
-## Sol
-| Soles en el turno | Efecto |
+## Ra
+Debes usar la acción de Ra que corresponde a cuántos símbolos de Ra sacaste. Los Anj nunca cuentan como Ra.
+| Símbolos de Ra | Acción |
 |---|---|
-| 1 o 2 | Ra avanza 1 o 2 casillas |
-| 3 | +3 puntos; Ra **no** se mueve |
-| 4 o 5 | Ra no se mueve; puedes provocar **un Desastre** |
+| 1 o 2 | La figura de Ra avanza 1 casilla por dado |
+| 3 | Ra no se mueve; ganas **3 puntos** |
+| 4 o 5 | Ra no se mueve; puedes declarar un **Desastre** en la zona que elijas (mismo efecto con 4 o 5) |
 
 # Desastres
-Los Desastres afectan a **todos los demás**:
-- **Faraón:** retroceden 2 en el track de Faraón (no menos de 0).
-- **Nilo:** devuelven un marcador de crecida. Quien solo tenga su marcador del Nilo retrocede 2 (no menos de 0).
-- **Civilización:** recuperan 2 de sus marcadores de Civilización (a su elección; 1 si solo tienen 1).
-- **Monumento:** recuperan 2 de sus marcadores de Monumento (a su elección; 1 si solo tienen 1).
+Afectan **solo a tus rivales**:
+- **Faraón:** cada rival retrocede 2 casillas en el track de Faraón (sin pasar de la primera casilla).
+- **Nilo:** cada rival **sin** marcadores de Crecida retrocede 2 en el track del Nilo (sin pasar de la primera casilla); cada rival **con** marcadores de Crecida quita uno.
+- **Civilización:** cada rival quita 2 de sus marcadores de Civilización, a su elección (1 si solo tiene 1).
+- **Monumento:** cada rival quita 2 de sus marcadores de Monumento, a su elección (1 si solo tiene 1).
 
 # Fin de una época
-Cuando Ra llega o pasa la última casilla del track del Sol, quien está jugando termina su turno y se puntúa la época:
-- **Faraón:** el marcador más avanzado gana **+5** y retrocede 2 casillas; el menos avanzado pierde **2** puntos y avanza 1 casilla. En empate, todos ganan o todos pierden. Si todos están empatados, no pasa nada.
-- **Nilo:** quien tenga más de un marcador en el track del Nilo (o sea, que hizo crecida) puntúa el valor de su casilla y luego recupera todos menos uno. Quien tenga un solo marcador no puntúa y se queda donde está.
-- **Civilización:** cuenta tus marcadores en la zona: 0 → **−5**, 1–2 → 0, 3 → **+5**, 4 → **+10**, 5 → **+15**. Luego se quitan todos los marcadores de Civilización.
-- Los Monumentos se quedan y **todavía no** se puntúan.
+Cuando la figura de Ra llega o pasa el final del track de Ra, la época termina después del turno actual. Todos puntúan:
 
-Ra regresa a su casilla inicial. Quien terminó la época le pasa los dados al siguiente jugador, que empieza la nueva época.
+## Faraón
+1. Si todos los marcadores están en la misma casilla, nadie gana ni pierde nada.
+2. El más avanzado (incluidos empates): **+5 puntos**.
+3. El menos avanzado (incluidos empates): **−2 puntos**.
+4. Luego, si ganaste 5, retrocedes 2 casillas; si perdiste 2, avanzas 1. (Primero se puntúa a todos y después se mueve.)
+
+## Nilo
+- Sin marcadores de Crecida: no hay puntos.
+- Con al menos un marcador de Crecida: puntúas el **valor de la casilla de tu marcador del Nilo** y luego quitas todos tus marcadores de Crecida.
+- Tu marcador del Nilo se queda donde está.
+
+## Civilización
+| Tus marcadores | 0 | 1–2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Puntos | −5 | 0 | 5 | 10 | 15 |
+Luego quitas todos tus marcadores de Civilización.
+
+## Monumento
+No se puntúa todavía — los marcadores se quedan entre épocas.
+
+## La siguiente época
+Después de las épocas 1 y 2, regresa la figura de Ra a su casilla inicial. El juego sigue con el siguiente jugador en orden de turno.
 
 # Fin del juego
 Después de puntuar la tercera época, se puntúan los **Monumentos**:
-| Columnas distintas con tus marcadores | 1–6 | 7 | 8 |
+1. Columnas distintas con al menos un marcador tuyo:
+| Columnas | 1–6 | 7 | 8 |
 |---|---|---|---|
-| Puntos | 1 por columna | 10 | 15 |
-
-Además, por cada columna donde tengas **3 / 4 / 5** marcadores: **+5 / +10 / +15**.
+| Puntos | 1 cada una | 10 | 15 |
+2. Marcadores en cada columna:
+| Tus marcadores en una columna | 0–2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| Puntos | 0 | 5 | 10 | 15 |
 
 Gana quien tenga más puntos.
+
+# Modo solitario
+Juegas solo contra un Dios: **Amón** (estándar), **Hapi** (difícil), **Thot** o **Anubis** (muy difícil).
+- **Preparación:** pon la figura de Ra, los marcadores y el disco de puntos del color del Dios como se muestra en su página del reglamento. Toma otro color para ti: marcadores al inicio de los tracks de Faraón y Nilo, disco de puntos en 10.
+- **Juego:** el Dios no tiene turnos — juegas un turno tras otro e intentas superar su puntuación.
+  - Cada casilla de Civilización admite solo **un** marcador.
+  - Puedes poner Anj en el track de Ra, pero solo junto con símbolos de Ra reales (así es más fácil provocar Desastres). Tú eliges qué marcadores de Civilización y Monumento del Dios quita un Desastre.
+  - Saques lo que saques, Ra avanza exactamente **una casilla** por turno: 5 turnos por época contra Amón o Hapi, 4 contra Thot o Anubis.
+- **Puntuación:** el Faraón más avanzado gana 5, el otro nada, y nadie se mueve. En el Nilo, si solo uno de los dos tiene marcadores de Crecida, esa puntuación del Nilo se **duplica**.
+- **Siguiente época:** regresa a Ra; mueve el marcador de Faraón del Dios a su siguiente posición (flechas en su diagrama); quita los marcadores de Crecida y Civilización y vuelve a poner los del Dios según su diagrama.
+- Supera la puntuación del Dios tras la época 3 y los Monumentos para ganar.
 `,
 faq: `
-# ¿Los marcadores de Faraón y Nilo empiezan en 0 o en 1?
-En **0**, la casilla justo antes del primer número impreso. Una imagen de preparación que muestra el 1 es una errata.
+# ¿Puedo usar un Anj como un símbolo que no saqué?
+No. Un Anj solo se suma a un símbolo que sí sacaste este turno — y nunca a Ra (salvo en modo solitario, junto con símbolos de Ra reales).
 
-# ¿Puedo hacer crecida si mi marcador del Nilo está en 0?
-Sí, incluso en tu primer turno.
+# ¿Puedo guardar un dado para el siguiente turno?
+No. Los dados que no puedes o no quieres usar simplemente se pierden.
 
-# ¿Qué pasa si mi marcador ya está en 12?
-Se queda ahí. Igual puntúa normalmente al final de la época.
+# ¿Ra avanza con 3 símbolos de Ra?
+No. Solo 1 o 2 mueven a Ra. Tres dan 3 puntos; cuatro o cinco permiten un Desastre. Debes tomar la acción que corresponde a cuántos sacaste.
 
-# ¿Ra avanza con 3 Soles?
-No. Solo 1 o 2 Soles mueven a Ra. Tres Soles dan 3 puntos; cuatro o cinco permiten un Desastre.
+# ¿Puedo hacer crecida y avanzar en el Nilo en el mismo turno?
+Sí, si tienes suficientes dados — cada dado se usa una vez.
 
-# ¿Dos Anj pagan un segundo Monumento?
-No. Cada Monumento extra necesita 2 dados con al menos un Monumento real, y el color del marcador debe coincidir con un dado de Monumento real.
+# ¿Los marcadores de Crecida se mueven con mi marcador del Nilo?
+No. Se quedan en la zona de Crecida hasta que se puntúan o un Desastre los quita.
 
-# ¿A quién afecta un Desastre?
-A todos menos a quien lo sacó. Normalmente se resuelve en orden de turno, empezando a la izquierda de quien tiró.
+# ¿Mi marcador del Nilo no regresa después de puntuar?
+Correcto. Solo se quitan los marcadores de Crecida; el marcador del Nilo se queda para la siguiente época.
 
-# Se me acabaron los marcadores.
-Se supone que son ilimitados — usa lo que tengas a la mano.
+# ¿Mi primer Monumento del turno puede ir en una columna donde ya estoy?
+Sí. Solo el 2.º y 3.er Monumento del mismo turno deben ir en una columna sin marcadores tuyos.
+
+# ¿Puedo usar el color de un Anj para Civilización o Monumento?
+No — el color debe venir de un dado de Civilización o Monumento real.
+
+# ¿Cómo se puntúa el Faraón con empates?
+Todos los empatados en primer lugar ganan 5 y retroceden 2; todos los empatados en último pierden 2 y avanzan 1. Si todos están en la misma casilla, no pasa nada.
 
 # ¿En qué se diferencia de Ra?
-Mismos temas e ideas de puntuación (Faraones, Nilo y Crecidas, Civilizaciones, Monumentos, tres épocas que termina Ra), pero sin subastas ni losetas: tiras y guardas dados. Es más corto y más fácil de explicar.
+Mismos temas e ideas de puntuación (Faraones, Nilo y Crecidas, Civilizaciones, Monumentos, tres épocas que termina Ra), pero sin subastas ni losetas: tiras y guardas dados. Es más corto, más fácil de explicar y tiene modo solitario.
 `,
 },
 });

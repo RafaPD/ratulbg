@@ -93,8 +93,8 @@ BGWiki.registerVisuals({
     es: [["cube", "Saca una loseta", "O invoca a Ra, o usa un Dios."], ["coin", "Subasta", "Cada jugador puja un disco de sol, una vez."], ["refresh", "Cambia discos", "El ganador toma el disco del centro para la próxima época."], ["star", "Puntúa la época", "Tres épocas; gana quien tenga más puntos."]],
   },
   "ra-dice": {
-    en: [["dice", "Roll up to 3 times", "Suns are locked on the Sun track; reroll the rest."], ["cube", "Use the dice", "Pharaohs, Nile & Floods, Civilizations, Monuments. Ankhs are wild."], ["refresh", "Watch Ra", "1–2 Suns move Ra · 3 Suns = 3 points · 4–5 = Disaster."], ["star", "Score the epoch", "Three epochs; Monuments score at the end."]],
-    es: [["dice", "Tira hasta 3 veces", "Los Soles se quedan en el track del Sol; vuelve a tirar el resto."], ["cube", "Usa los dados", "Faraones, Nilo y Crecidas, Civilizaciones, Monumentos. El Anj es comodín."], ["refresh", "Cuida a Ra", "1–2 Soles mueven a Ra · 3 Soles = 3 puntos · 4–5 = Desastre."], ["star", "Puntúa la época", "Tres épocas; los Monumentos puntúan al final."]],
+    en: [["dice", "Roll up to 3 times", "Ra symbols are locked on the Ra track; reroll the rest."], ["cube", "Apply the dice", "Pharaohs, Nile & Floods, Civilizations, Monuments. Ankhs are wild."], ["refresh", "Watch Ra", "1–2 Ra move the figure · 3 = 3 points · 4–5 = Disaster."], ["star", "Score the epoch", "Three epochs; Monuments score at the end."]],
+    es: [["dice", "Tira hasta 3 veces", "Los símbolos de Ra se quedan en su track; vuelve a tirar el resto."], ["cube", "Aplica los dados", "Faraones, Nilo y Crecidas, Civilizaciones, Monumentos. El Anj es comodín."], ["refresh", "Cuida a Ra", "1–2 Ra mueven la figura · 3 = 3 puntos · 4–5 = Desastre."], ["star", "Puntúa la época", "Tres épocas; los Monumentos puntúan al final."]],
   },
   "slay-the-spire": {
     en: [["map", "Pick a room", "Fight, rest, shop or gamble on an event."], ["dice", "Roll once", "One die sets every enemy's intent this round."], ["cards", "Play cards", "3 energy, 5 cards — all players at once."], ["skull", "Enemies act", "Each hits its own lane; boss acts last."]],
