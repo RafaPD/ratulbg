@@ -28,6 +28,7 @@ BGWiki.loadAll([
   "pandemic.js",
   "party-panda-pirates.js",
   "ra.js",
+  "ra-dice.js",
   "slay-the-spire.js",
   "zombicide-green-horde.js",
   "visuals.js",
@@ -58,6 +59,7 @@ BGWiki.loadAll([
   "content/pandemic.js",
   "content/party-panda-pirates.js",
   "content/ra.js",
+  "content/ra-dice.js",
   "content/slay-the-spire.js",
   "content/zombicide-green-horde.js",
 ]);

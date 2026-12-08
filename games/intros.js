@@ -260,6 +260,22 @@ window.INTROS = {
       like: "Una subasta de arriesgar a la suerte, parecida a las pujas de Arte Moderno, con colecciones egipcias."
     }
   },
+  "ra-dice": {
+    en: {
+      kind: "Competitive roll-and-keep dice game for 2–4 players by Reiner Knizia, about 45 minutes.",
+      about: "The dice version of Ra. Same ancient Egypt across three epochs: you advance your pharaohs, ride the Nile floods, grow your civilization and raise monuments to earn the most prestige.",
+      play: "On your turn you roll five dice up to three times, keeping what you like. Then you use the faces to move up the Pharaoh and Nile tracks, flood the Nile, and place markers on the Civilization and Monument areas. Every Sun you roll is locked and pushes Ra along the Sun track. When Ra reaches the end the epoch is scored. Three Suns at once give points instead, and four or five let you hit everyone else with a disaster.",
+      you: "Deciding which dice to keep and what to chase, groaning at Suns, racing others on the Pharaoh track, and timing your floods and civilizations before Ra ends the epoch.",
+      like: "Like Yahtzee with an Egyptian board to fill in. A quicker, easier cousin of Ra (also on the shelf), with no auctions."
+    },
+    es: {
+      kind: "Juego competitivo de tirar y guardar dados para 2–4 personas, de Reiner Knizia, de unos 45 minutos.",
+      about: "La versión de dados de Ra. El mismo antiguo Egipto a lo largo de tres épocas: avanzas a tus faraones, aprovechas las crecidas del Nilo, haces crecer tu civilización y levantas monumentos para ganar el mayor prestigio.",
+      play: "En tu turno tiras cinco dados hasta tres veces, guardando los que quieras. Luego usas las caras para avanzar en los tracks de Faraón y Nilo, hacer crecer el Nilo y poner marcadores en las zonas de Civilización y Monumentos. Cada Sol que sale se queda fijo y empuja a Ra por el track del Sol. Cuando Ra llega al final, se puntúa la época. Tres Soles de una vez dan puntos, y cuatro o cinco te dejan pegarles a los demás con un desastre.",
+      you: "Decidir qué dados guardar y qué perseguir, quejarte de los Soles, competir en el track de Faraón y calcular tus crecidas y civilizaciones antes de que Ra termine la época.",
+      like: "Como Yahtzee con un tablero egipcio por llenar. Un primo más rápido y sencillo de Ra (también en el estante), sin subastas."
+    }
+  },
   "bomb-busters": {
     en: {
       kind: "Co-operative deduction game for 2–5 players, about 20–30 minutes per mission. A campaign of numbered missions adds new twists over time.",

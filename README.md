@@ -63,7 +63,7 @@ Every page lists its sources. In short:
 |---|---|
 | Official rulebook PDFs read in full | Fórmula 31, Ranking Top, ¡No Puedo Parar!, Arte Moderno, Salsacia vs Conservia (Fractal Juegos) |
 | Esoteric Order of Gamers rules summary | LOTR: Fate of the Fellowship |
-| RulesPal rulebook transcriptions | Old King's Crown, Eternal Decks, Party Panda Pirates, Dodos Riding Dinos, Hell of a Deal, Bookshelf, Ra & Traders, Leviathan Wilds & Deepvale, Deep Rock Galactic & Space Rig & Biome, Bomb Busters, Magical Athlete, Flamecraft, Dinosaur Island, Slay the Spire, Zombicide: Green Horde, Death May Die (S1), Arcs & Blighted Reach & Leaders and Lore, Elder Scrolls: Betrayal of the Second Era & Chef |
+| RulesPal rulebook transcriptions | Old King's Crown, Eternal Decks, Party Panda Pirates, Dodos Riding Dinos, Hell of a Deal, Bookshelf, Ra & Traders, Ra: The Dice Game, Leviathan Wilds & Deepvale, Deep Rock Galactic & Space Rig & Biome, Bomb Busters, Magical Athlete, Flamecraft, Dinosaur Island, Slay the Spire, Zombicide: Green Horde, Death May Die (S1), Arcs & Blighted Reach & Leaders and Lore, Elder Scrolls: Betrayal of the Second Era & Chef |
 | General knowledge + RulesPal links | Codenames, Pandemic, Exploding Kittens |
 
 ### Known gaps (worth checking against the box)
@@ -72,5 +72,6 @@ Every page lists its sources. In short:
 - **Nippon: Zaibatsu** — the Kickstarter rulebook was too large to read; page is built on the original *Nippon* rules with known Zaibatsu changes flagged.
 - **Death May Die Seasons 2 & 3** — no online rulebook; the Expansions tab only covers what's known.
 - **Chef class (Elder Scrolls)** — part of the Master-side text was illegible in the online source.
+- **Ra: The Dice Game** — board details (Ra's start space per player count, the Monument table between 2 and 6 columns) come from the RulesPal transcription; check the board.
 
 These are summaries for my own table. The official rulebook always wins.

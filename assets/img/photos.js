@@ -30,6 +30,7 @@
     "pandemic": "50% 50%",
     "party-panda-pirates": "50% 45%",
     "ra": "50% 50%",
+    "ra-dice": "50% 40%",
     "ranking-top": "50% 30%",
     "salsacia-vs-conservia": "50% 40%",
     "slay-the-spire": "50% 45%",
