@@ -1,7 +1,7 @@
 /* Offline support for Rulebook Shelf.
    Pages and scripts: network first (so new rules show up right away), cached copy when offline.
    Photos and fonts: cache first. The app asks for every game file and photo to be cached after the first visit. */
-const VERSION = "shelf-v1";
+const VERSION = "shelf-v2";
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "assets/styles.css", "assets/markdown.js", "assets/i18n.js", "assets/figures.js",
   "assets/icons.js", "assets/qr.js", "assets/img/credits.js", "assets/img/photos.js", "games/intros.js", "assets/glossary.js",
@@ -33,7 +33,8 @@ self.addEventListener("fetch", e => {
     })));
     return;
   }
-  e.respondWith(fetch(req).then(res => {
+  // "no-cache" revalidates with the server (a cheap 304 when nothing changed), so edits show up on the next reload.
+  e.respondWith(fetch(req, { cache: "no-cache" }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error()))));
