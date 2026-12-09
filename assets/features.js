@@ -265,9 +265,11 @@ window.BGFeatures = function (api) {
       title: tx("You're ready to play!", "¡Listos para jugar!"), kicker: tx("Last step", "Último paso"),
       html: `<ul class="t-tips">
         <li>${esc(tx("Play a practice round with open hands — nobody minds mistakes in the first game.", "Jueguen una ronda de práctica con las cartas a la vista — en la primera partida nadie se fija en errores."))}</li>
+        <li>${esc(tx("Let people take moves back in the first game, and explain the small exceptions when they come up, not before.", "En la primera partida dejen que se echen para atrás en una jugada, y expliquen las excepciones cuando salgan, no antes."))}</li>
         <li>${esc(tx("Keep the one-page guide open on a phone in the middle of the table.", "Dejen la guía de una página abierta en un celular a la mitad de la mesa."))}</li>
         <li>${esc(tx("When something odd comes up, check the FAQ or search (/) instead of the whole rulebook.", "Cuando salga algo raro, revisen las preguntas frecuentes o busquen (/) en vez de todo el reglamento."))}</li>
       </ul>
+      ${noteOf(g.id) ? `<div class="t-notes"><b>${I("note")} ${esc(tx("Our table's notes", "Notas de nuestra mesa"))}</b><p>${esc(noteOf(g.id))}</p></div>` : ""}
       <div class="t-links">
         <a class="btn" href="${api.link(g.id)}">${esc(tx("Open the one-pager", "Abrir la guía"))}</a>
         <a class="btn ghost" href="${api.link(g.id, "tools")}">${I("dice")} ${esc(tx("Table tools", "Herramientas"))}</a>
@@ -304,9 +306,11 @@ window.BGFeatures = function (api) {
             ? `<button type="button" class="btn" id="t-next">${esc(tx("Next", "Siguiente"))} ${I("arrowR")}</button>`
             : `<a class="btn" href="${api.link(g.id)}">${esc(tx("Done", "Listo"))} ${I("check")}</a>`}
         </div>
-        <p class="t-hint">${esc(tx("Use the arrow keys or swipe.", "Usa las flechas o desliza."))} ${wakeHtml()}</p>
+        <p class="t-hint">${canSpeak() ? `<button type="button" class="t-say" id="t-say" aria-pressed="false"></button>` : ""}${esc(tx("Use the arrow keys or swipe.", "Usa las flechas o desliza."))} ${wakeHtml()}</p>
       </div>`;
     bindWake();
+    const say = $("#t-say");
+    if (say) { paintSay(say, false); say.addEventListener("click", () => { if (say.getAttribute("aria-pressed") === "true") stopSpeech(); else speak(s.title + ". " + $("#t-body").innerText.replace(/\s*\n+\s*/g, ". "), say); }); }
     const prev = $("#t-prev"), next = $("#t-next");
     if (prev) prev.addEventListener("click", () => go(n - 1));
     if (next) next.addEventListener("click", () => go(n + 1));
@@ -599,6 +603,7 @@ window.BGFeatures = function (api) {
         <div class="big-stat"><b>${v.filter(p => String(p.date).startsWith(month)).length}</b><span>${esc(tx("this month", "este mes"))}</span></div>
         <div class="big-stat"><b>${unplayed.length}</b><span>${esc(tx("still waiting to be played", "todavía sin estrenar"))}</span></div>
       </div>
+      ${nextUpHtml()}
       <div class="plays-grid">
         <section class="tool">
           <h2>${I("log")} ${esc(tx("Log a game", "Anotar una partida"))}</h2>
@@ -607,6 +612,7 @@ window.BGFeatures = function (api) {
             <label>${esc(tx("Date", "Fecha"))}<input type="date" id="lg-date" value="${today()}" required></label>
             <label>${esc(tx("Players, separated by commas", "Jugadores, separados por comas"))}<input id="lg-players" value="${esc(players().join(", "))}"></label>
             <label>${esc(tx("Winner or winners (empty for a co-op loss)", "Ganador o ganadores (vacío si perdieron en cooperativo)"))}<input id="lg-win" placeholder="${esc(tx("e.g. Ana", "ej. Ana"))}"></label>
+            <label>${esc(tx("How did it go? (helps suggest the next game)", "¿Qué tal les fue? (ayuda a sugerir el siguiente juego)"))}<select id="lg-feel"><option value="">—</option>${FEEL().map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select></label>
             <div class="tool-row"><button class="btn primary" type="submit">${I("check")} ${esc(tx("Save play", "Guardar partida"))}</button></div>
             <p class="log-hint">${esc(tx("The score pad on each game's Table tools tab can also save a finished game here, scores included.", "El marcador en la pestaña Herramientas de cada juego también puede guardar aquí una partida, con todo y puntos."))}</p>
           </form>
@@ -626,7 +632,7 @@ window.BGFeatures = function (api) {
           const who = (p.players || []).map(x => x.name + (x.score != null ? ` ${x.score}` : "")).join(", ");
           return `<div class="play" style="--c:${esc(g.color || "")}">${img ? `<img class="pthumb" src="${esc(img.file)}" alt="">` : `<span class="pthumb"></span>`}
             <div><b><a href="#${esc(g.id)}" style="color:inherit;text-decoration:none">${esc(api.L(g).name)}</a></b><div class="pmeta">${esc(fmtDate(p.date))}${who ? ": " + esc(who) : ""}</div>
-            <div class="pmeta pwin">${ws.length ? esc(tx("Won: ", "Ganó: ") + ws.join(", ")) : esc(tx("No winner recorded", "Sin ganador"))}</div></div>
+            <div class="pmeta pwin">${ws.length ? esc(tx("Won: ", "Ganó: ") + ws.join(", ")) : esc(tx("No winner recorded", "Sin ganador"))}${p.feel ? ` · <span class="feel feel-${esc(p.feel)}">${esc((FEEL().find(f => f[0] === p.feel) || [0, ""])[1])}</span>` : ""}</div></div>
             <button type="button" class="icon-x" data-del="${esc(p.id)}" aria-label="${esc(tx("Delete", "Borrar"))}">${I("trash")}</button></div>`;
         }).join("") : `<p class="empty">${esc(tx("No plays yet.", "Todavía no hay partidas."))}</p>`}</div></section>`;
     $("#log-form").addEventListener("submit", e => {
@@ -636,7 +642,8 @@ window.BGFeatures = function (api) {
       const win = winRaw.map(fold);
       const extra = winRaw.filter(n => !names.some(x => fold(x) === fold(n)));
       const ps = names.concat(extra).map(n => ({ name: n, score: null, win: win.includes(fold(n)) }));
-      addPlay({ game: $("#lg-game").value, date: $("#lg-date").value || today(), players: ps });
+      const feel = $("#lg-feel").value;
+      addPlay(Object.assign({ game: $("#lg-game").value, date: $("#lg-date").value || today(), players: ps }, feel ? { feel } : {}));
       renderPlays(root, $("#lg-game").value);
     });
     root.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
@@ -713,7 +720,186 @@ window.BGFeatures = function (api) {
     return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
   }
 
+  /* ================= READING HELPERS =================
+     Section navigator (scrollspy + floating "jump to" button), copy-a-rule links,
+     house-rule notes per game, text size, read-aloud for teach slides. */
+  let toastT = null;
+  function toast(msg) {
+    let t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200);
+  }
+  async function copyText(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); toast(okMsg); }
+    catch (e) { prompt(tx("Copy this link:", "Copia este enlace:"), text); }
+  }
+
+  let navCleanup = null;
+  /* Called after a guide/rules/FAQ tab renders. Adds link buttons to headings, a floating section
+     menu with a reading-progress ring, and highlights the current section in the side contents. */
+  function sectionNav(g, tab) {
+    if (navCleanup) { navCleanup(); navCleanup = null; }
+    const prose = $("#prose");
+    if (!prose) return;
+    const heads = Array.from(prose.querySelectorAll("h2[id],h3[id]"));
+    heads.forEach(h => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "h-link";
+      b.setAttribute("aria-label", tx("Copy a link to this part", "Copiar enlace a esta parte"));
+      b.title = b.getAttribute("aria-label");
+      b.innerHTML = I("link");
+      b.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const url = shareUrl(g).split("#")[0] + api.link(g.id, tab, h.id);
+        copyText(url, tx("Link copied: send it to settle the argument", "Enlace copiado: mándalo para resolver la duda"));
+      });
+      h.appendChild(b);
+    });
+    const tops = heads.filter(h => h.tagName === "H2");
+    if (tops.length < 3) return;
+    const label = h => (h.querySelector(".emo") ? h.textContent.replace(h.querySelector(".emo").textContent, "") : h.textContent).trim();
+    const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+    const jump = document.createElement("div");
+    jump.className = "jump";
+    jump.innerHTML = `<div class="jump-list" id="jump-list" hidden><b>${esc(tx("Jump to", "Ir a"))}</b>${
+      heads.map(h => `<a class="l${h.tagName[1]}" href="${esc(api.link(g.id, tab, h.id))}" data-id="${esc(h.id)}">${esc(label(h))}</a>`).join("")}</div>
+      <button type="button" class="jump-btn" aria-expanded="false" aria-controls="jump-list">
+        <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg>
+        ${I("list")}<span class="jump-cur"></span></button>`;
+    document.querySelector(".layout").after(jump);
+    const btn = jump.querySelector(".jump-btn"), list = jump.querySelector(".jump-list"), cur = jump.querySelector(".jump-cur"), fill = jump.querySelector(".fill");
+    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) { const a = list.querySelector("a.on"); a && a.scrollIntoView({ block: "nearest" }); } };
+    btn.addEventListener("click", () => open(list.hidden));
+    list.addEventListener("click", ev => { if (ev.target.closest("a")) open(false); });
+    const outside = ev => { if (!jump.contains(ev.target)) open(false); };
+    document.addEventListener("click", outside);
+    let last = null, raf = 0;
+    const update = () => {
+      raf = 0;
+      const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 60) + 80;
+      // Works for one column and for the two-column Player guide: the passed heading closest to the top wins.
+      let h = heads[0], bestTop = -Infinity;
+      for (const x of heads) { const t = x.getBoundingClientRect().top; if (t - off <= 10 && t >= bestTop) { h = x; bestTop = t; } }
+      const r = prose.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(100, ((off - r.top) / Math.max(1, r.height - innerHeight + off)) * 100));
+      fill.style.strokeDasharray = `${pct} 100`;
+      jump.classList.toggle("show", r.top < innerHeight * 0.6);
+      if (!jump.classList.contains("show")) open(false);
+      if (h === last) return;
+      last = h;
+      cur.textContent = label(h);
+      list.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.id === h.id));
+      tocLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href").endsWith("--" + h.id)));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    update();
+    navCleanup = () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); document.removeEventListener("click", outside); };
+  }
+  window.addEventListener("hashchange", () => { if (navCleanup && !$("#prose")) { navCleanup(); navCleanup = null; } });
+
+  /* ---------- our table's notes / house rules ---------- */
+  const noteKey = id => "bgw-notes-" + id;
+  const noteOf = id => store.get(noteKey(id)) || "";
+  function notesHtml(g) {
+    const n = noteOf(g.id);
+    return `<details class="notes"${n ? " open" : ""}>
+      <summary>${I("note")}<b>${esc(tx("Our table's notes", "Notas de nuestra mesa"))}</b><span>${esc(n ? tx("House rules and reminders, saved on this device", "Reglas de la casa y recordatorios, guardados en este dispositivo") : tx("Add house rules, rules you always forget, where the pieces go…", "Agrega reglas de la casa, lo que siempre se les olvida, dónde se guardan las piezas…"))}</span></summary>
+      <textarea id="notes-ta" rows="4" placeholder="${esc(tx("e.g. We play with 5 cards instead of 4 · Ana always forgets the bonus at the end", "ej. Jugamos con 5 cartas en vez de 4 · A Ana siempre se le olvida el bono del final"))}">${esc(n)}</textarea>
+      <small class="notes-state" id="notes-state" aria-live="polite"></small>
+    </details>`;
+  }
+  function bindNotes(g) {
+    const ta = $("#notes-ta"), st = $("#notes-state");
+    if (!ta) return;
+    let t = null;
+    ta.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => { store.set(noteKey(g.id), ta.value.trim()); st.textContent = tx("Saved", "Guardado"); setTimeout(() => { st.textContent = ""; }, 1500); }, 400);
+    });
+  }
+
+  /* ---------- text size (for reading at arm's length) ---------- */
+  const SIZES = [1, 1.12, 1.25];
+  function applySize() { document.documentElement.style.setProperty("--read-zoom", SIZES[+store.get("bgw-size") || 0] || 1); }
+  function bindTextSize() {
+    applySize();
+    const b = $("#textsize");
+    if (!b) return;
+    const paint = () => { const n = +store.get("bgw-size") || 0; b.setAttribute("aria-label", tx("Text size", "Tamaño de letra") + ": " + [tx("normal", "normal"), tx("large", "grande"), tx("extra large", "muy grande")][n]); b.title = b.getAttribute("aria-label"); b.classList.toggle("on", n > 0); };
+    paint();
+    b.addEventListener("click", () => { store.set("bgw-size", String(((+store.get("bgw-size") || 0) + 1) % SIZES.length)); applySize(); paint(); toast(b.getAttribute("aria-label")); });
+    return paint;
+  }
+
+  /* ---------- read aloud (teach slides) ---------- */
+  const canSpeak = () => "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
+  function stopSpeech() { if (canSpeak()) speechSynthesis.cancel(); const b = $("#t-say"); if (b) paintSay(b, false); }
+  function paintSay(b, on) { b.innerHTML = I(on ? "stop" : "speaker") + `<span>${esc(on ? tx("Stop", "Detener") : tx("Read aloud", "Leer en voz alta"))}</span>`; b.setAttribute("aria-pressed", on); }
+  function speak(text, b) {
+    stopSpeech();
+    const u = new SpeechSynthesisUtterance(text);
+    const want = es() ? ["es-MX", "es-US", "es-419", "es"] : ["en-US", "en-GB", "en"];
+    const voices = speechSynthesis.getVoices();
+    const v = want.map(w => voices.find(x => x.lang && x.lang.replace("_", "-").startsWith(w))).find(Boolean);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : want[0]; u.rate = 0.95;
+    u.onend = u.onerror = () => paintSay(b, false);
+    paintSay(b, true);
+    speechSynthesis.speak(u);
+  }
+  window.addEventListener("hashchange", stopSpeech);
+
+  /* ---------- what to play next ---------- */
+  const FEEL = () => [["love", tx("Loved it", "Nos encantó")], ["ok", tx("It was OK", "Estuvo bien")], ["no", tx("Not for us", "No es para nosotros")]];
+  function nextUp(n) {
+    const v = plays();
+    const played = new Set(v.map(p => p.game));
+    const pool = api.games.filter(g => !played.has(g.id));
+    if (!pool.length) return [];
+    if (!v.length) {
+      return pool.slice().sort((a, b) => meta(a).level - meta(b).level || meta(a).tmin - meta(b).tmin).slice(0, n)
+        .map(g => ({ g, why: tx(`${levelLabel(meta(g).level)} to learn · about ${g.time}`, `${levelLabel(meta(g).level)} de aprender · ${api.L(g).time || g.time}`) }));
+    }
+    const count = {}, feel = {};
+    v.forEach(p => { count[p.game] = (count[p.game] || 0) + 1; if (p.feel && !feel[p.game]) feel[p.game] = p.feel; });
+    const liked = Object.keys(count).filter(id => api.byId[id] && (feel[id] === "love" || (!feel[id] && count[id] >= 2) || (feel[id] === "ok" && count[id] >= 3)));
+    const disliked = Object.keys(feel).filter(id => feel[id] === "no" && api.byId[id]);
+    const seeds = liked.length ? liked : Object.keys(count).filter(id => api.byId[id] && feel[id] !== "no");
+    return pool.map(g => {
+      const m = meta(g); let best = -9, why = "";
+      seeds.forEach(id => {
+        const s = api.byId[id], sm = meta(s); let sc = 0;
+        if (s.type === g.type) sc += 3;
+        const d = m.level - sm.level;
+        sc += d === 0 ? 2 : d === 1 ? 2.5 : d === -1 ? 1 : d > 1 ? -2 : 0;
+        if (Math.min(m.pmax, sm.pmax) >= Math.max(m.pmin, sm.pmin)) sc += 1;
+        if (sc > best) {
+          best = sc;
+          const nm = api.L(s).name;
+          why = d === 1 ? tx(`Like ${nm}, one step more involved`, `Como ${nm}, un paso más elaborado`)
+            : liked.includes(id) ? tx(`Because you enjoyed ${nm}`, `Porque les gustó ${nm}`) : tx(`Similar to ${nm}`, `Parecido a ${nm}`);
+        }
+      });
+      disliked.forEach(id => { if (api.byId[id].type === g.type) best -= 2; });
+      return { g, s: best, why };
+    }).sort((a, b) => b.s - a.s).slice(0, n);
+  }
+  function nextUpHtml() {
+    const list = nextUp(3);
+    if (!list.length) return "";
+    const first = !plays().length;
+    return `<section class="next-up"><div class="row-head"><h2>${esc(first ? tx("Good first games for newcomers", "Buenos primeros juegos para quien empieza") : tx("What to play next", "Qué jugar después"))}</h2>
+      <p>${esc(first ? tx("The easiest and shortest on the shelf. Log a game and these become suggestions for your table.", "Los más fáciles y cortos de la estantería. Anoten una partida y estas se vuelven sugerencias para su mesa.") : tx("Picked from what your table liked: same style, at most one step harder.", "Elegidos según lo que le gustó a su mesa: mismo estilo y como mucho un paso más difícil."))}</p></div>
+      <div class="grid">${list.map(({ g, why }) => { const img = api.imgsOf(g)[0], l = api.L(g); return `<a class="card" href="#${esc(g.id)}" style="--c:${esc(g.color || "")}">
+        <div class="cover">${img ? `<img src="${esc(img.file)}" alt="" loading="lazy"${api.posStyle(img)}>` : ""}</div>
+        <div class="body"><h3>${esc(l.name)}</h3><div class="why">${esc(why)}</div><div class="meta-row">${api.pills(g)}</div></div></a>`; }).join("")}</div></section>`;
+  }
+
   return {
+    toast, sectionNav, notesHtml, bindNotes, bindTextSize, noteOf, nextUpHtml,
     meta, complexityText, complexityPill, teachTime, finderMatch, finderActive, finderHtml, bindFinder,
     noteRecent, recentHtml, renderGlossary, glossify, setupChecklists, renderTeach,
     toolsHtml, bindTools, renderToolsPage, videoUrl, tx, openQR, similarHtml, gameQuestions,

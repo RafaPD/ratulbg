@@ -145,10 +145,11 @@
     const inst = $("#install");
     if (inst) { inst.setAttribute("aria-label", F ? F.tx("Install the app", "Instalar la app") : "Install"); inst.title = inst.getAttribute("aria-label"); }
   }
+  let paintSize = null;
   function setLang(l) {
     if (l === lang) return;
     lang = l; store.set("bgw-lang", l); searchIndex = null;
-    paintChrome(); route(true);
+    paintChrome(); paintSize && paintSize(); route(true);
   }
   $("#lang-en").addEventListener("click", () => setLang("en"));
   $("#lang-es").addEventListener("click", () => setLang("es"));
@@ -288,7 +289,7 @@
       const cls = tab === "guide" ? "prose guide" : tab === "faq" ? "prose qa" : "prose";
       let banner = "";
       if (lang === "es" && sm.state !== "en" && sm.state !== "es") banner = trBanner(sm.state);
-      body = `<div>${banner}${tab === "guide" ? introBlock(g) + visualBlock(g) : ""}<article class="${cls}" id="prose">${decorateBullets(decorateHeadings(r.html, tab), tab)}</article></div>`;
+      body = `<div>${banner}${tab === "guide" ? introBlock(g) + F.notesHtml(g) + visualBlock(g) : ""}<article class="${cls}" id="prose">${decorateBullets(decorateHeadings(r.html, tab), tab)}</article></div>`;
       const hs = r.headings.filter(h => h.lvl <= 3);
       if (hs.length > 2 && tab !== "guide") {
         toc = `<nav class="toc" aria-label="${esc(t.onThisPage)}"><h4>${esc(t.onThisPage)}</h4>${
@@ -369,6 +370,8 @@
     if (tab === "tools") F.bindTools(g);
     if (tab === "guide") F.glossify(document.querySelector(".intro"), $("#prose"));
     if (tab === "guide" || tab === "rules") F.setupChecklists($("#prose"), g.id + "-" + tab);
+    if (tab === "guide") F.bindNotes(g);
+    F.sectionNav(g, tab);
 
     if (anchor) {
       const el = document.getElementById(anchor);
@@ -974,6 +977,7 @@
       decorate: (html, tab) => decorateBullets(decorateHeadings(html, tab), tab),
     });
     paintChrome();
+    paintSize = F.bindTextSize();
     // The header is taller on phones (two rows); sticky tabs sit right under it.
     const bar = document.querySelector(".topbar");
     const setBarH = () => document.documentElement.style.setProperty("--topbar-h", bar.offsetHeight + "px");

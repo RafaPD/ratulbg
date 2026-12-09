@@ -33,6 +33,12 @@ No build step, no dependencies, works offline.
 - Each game also links to a YouTube how-to-play search.
 - **Design**: the home page is a felt game table with every box photo standing on a wooden shelf; each game page opens like its box, with the lid photo full width and a printed "box side" strip (players, time, age, complexity, time to teach, type) in the game's colour. Headings use Archivo, body text Atkinson Hyperlegible; interface icons are line drawings in `assets/icons.js`. All colours are tokens at the top of `assets/styles.css`.
 - Press **/** anywhere to search all rules; results jump straight to the matching section.
+- **Find your place**: on long pages the side contents highlight the section you're reading; on phones (and on the Player guide) a round button in the bottom-left shows the current section and a reading-progress ring, and opens a "Jump to" list.
+- **Link to a rule**: every heading has a small link icon that copies a link straight to that part (always the live address), handy for settling an argument over chat.
+- **Our table's notes** (top of each Player guide): house rules, rules you always forget, where the pieces go. Saved on the device, printed with the guide and shown on the last slide of *Learn step by step*.
+- **Text size** (Aa in the header): normal, large, extra large, for reading the phone from across the table.
+- **Read aloud**: each *Learn step by step* slide can be read out loud (Spanish or English voice, where the browser has one).
+- **What to play next** (top of the Play log): with nothing logged it lists the easiest, shortest games for newcomers; once you log games and say how they went (*Loved it / It was OK / Not for us*), it suggests unplayed games in the style your table liked, at most one step more complex.
 - ◐ toggles light/dark.
 
 ## Adding a game
